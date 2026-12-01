@@ -4,15 +4,19 @@
 //   APP_URL            — адрес сайта для ссылки в сообщении (необязательно)
 // Без переменных уведомления молча отключены. Отправка никогда не ломает основной запрос.
 
+import { createHmac } from "node:crypto";
+
 const API = () => process.env.TELEGRAM_API_BASE || "https://api.telegram.org"; // TELEGRAM_API_BASE — только для тестов
 
 export const telegramConfigured = () => !!process.env.TELEGRAM_BOT_TOKEN && chatIds().length > 0;
-const chatIds = () => (process.env.TELEGRAM_CHAT_ID ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+export const chatIds = () => (process.env.TELEGRAM_CHAT_ID ?? "").split(",").map((s) => s.trim()).filter(Boolean);
 
 export const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 /** Отправляет HTML-сообщение всем админским чатам. Возвращает число доставленных; ошибки не бросает. */
-export async function notifyAdmins(html: string): Promise<{ sent: number; failed: number; error?: string }> {
+export type TgButton = { text: string; data: string };
+
+export async function notifyAdmins(html: string, buttons?: TgButton[]): Promise<{ sent: number; failed: number; error?: string }> {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   const ids = chatIds();
   if (!token || ids.length === 0) return { sent: 0, failed: 0, error: "not_configured" };
@@ -24,7 +28,10 @@ export async function notifyAdmins(html: string): Promise<{ sent: number; failed
       const res = await fetch(`${API()}/bot${token}/sendMessage`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ chat_id, text: html, parse_mode: "HTML", disable_web_page_preview: true }),
+        body: JSON.stringify({
+          chat_id, text: html, parse_mode: "HTML", disable_web_page_preview: true,
+          ...(buttons?.length ? { reply_markup: { inline_keyboard: [buttons.map((b) => ({ text: b.text, callback_data: b.data }))] } } : {}),
+        }),
         signal: ctl.signal,
       });
       clearTimeout(timer);
@@ -81,4 +88,22 @@ export function queueAchievementNotification(userId: string, login: string, line
     void notifyAdmins(`🏆 <b>${esc(entry.login)}</b> получил:\n${[...new Set(entry.lines)].map((l) => `• ${esc(l)}`).join("\n")}`);
   }, BATCH_MS) };
   achPending.set(userId, entry);
+}
+
+
+/** Вызов Bot API (кнопки, ответы на нажатия, webhook). Токен в лог не пишем; ошибки не бросает. */
+export async function tgCall(method: string, body: Record<string, unknown>): Promise<{ ok: boolean; description?: string; result?: unknown }> {
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  if (!token) return { ok: false, description: "not_configured" };
+  try {
+    const res = await fetch(`${API()}/bot${token}/${method}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(7000) });
+    return (await res.json().catch(() => ({ ok: false, description: `HTTP ${res.status}` }))) as { ok: boolean; description?: string; result?: unknown };
+  } catch {
+    return { ok: false, description: "network" };
+  }
+}
+
+/** Секрет, которым Telegram подписывает запросы на наш webhook (заголовок X-Telegram-Bot-Api-Secret-Token). Выводится из токена бота. */
+export function webhookSecret(): string {
+  return createHmac("sha256", process.env.TELEGRAM_BOT_TOKEN ?? "").update("almath-telegram-webhook").digest("hex");
 }
