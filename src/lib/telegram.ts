@@ -1,6 +1,6 @@
 // Уведомления админу в Telegram. Настройка — переменные окружения (на Railway: Variables):
 //   TELEGRAM_BOT_TOKEN — токен бота от @BotFather (заявки «Не смог решить», достижения)
-//   TELEGRAM_PAYMENTS_BOT_TOKEN — токен отдельного бота для оплат (кнопки «Подтверждаю / Отклонить»); если не задан, используется TELEGRAM_BOT_TOKEN
+//   TELEGRAM_PAYMENTS_BOT_TOKEN — токен отдельного бота для оплат (кнопки «Подтверждаю / Отклонить»); принимается и под именем kaspi_telegram_bot; если не задан, используется TELEGRAM_BOT_TOKEN
 //   TELEGRAM_CHAT_ID   — id чата (можно несколько через запятую, например два админа)
 //   APP_URL            — адрес сайта для ссылки в сообщении (необязательно)
 // Без переменных уведомления молча отключены. Отправка никогда не ломает основной запрос.
@@ -9,7 +9,9 @@ import { createHmac } from "node:crypto";
 
 const API = () => process.env.TELEGRAM_API_BASE || "https://api.telegram.org"; // TELEGRAM_API_BASE — только для тестов
 
-const paymentsToken = () => process.env.TELEGRAM_PAYMENTS_BOT_TOKEN || process.env.TELEGRAM_BOT_TOKEN;
+// токен платёжного бота: TELEGRAM_PAYMENTS_BOT_TOKEN, либо kaspi_telegram_bot / KASPI_TELEGRAM_BOT (как назван в Railway), иначе общий TELEGRAM_BOT_TOKEN
+const paymentsToken = () =>
+  process.env.TELEGRAM_PAYMENTS_BOT_TOKEN?.trim() || process.env.kaspi_telegram_bot?.trim() || process.env.KASPI_TELEGRAM_BOT?.trim() || process.env.TELEGRAM_BOT_TOKEN;
 export const paymentsConfigured = () => !!paymentsToken() && chatIds().length > 0;
 
 export const telegramConfigured = () => !!process.env.TELEGRAM_BOT_TOKEN && chatIds().length > 0;

@@ -49,7 +49,7 @@ export function TelegramStatus() {
       {configured && <button className="sm" onClick={test} disabled={busy}>{busy ? "Отправляем…" : "Отправить тестовое сообщение"}</button>}
       {configured && (
         <p style={{ margin: "10px 0 0" }}>
-          Платёжный бот (оплаты и кнопки): <b>{bot ? `@${bot}` : "не удалось определить"}</b>. Токен берётся из TELEGRAM_PAYMENTS_BOT_TOKEN, а если его нет — из TELEGRAM_BOT_TOKEN.{" "}<button className="sm" onClick={testPayments} disabled={busy}>Проверить платёжный бот</button>
+          Платёжный бот (оплаты и кнопки): <b>{bot ? `@${bot}` : "не удалось определить"}</b>. Токен берётся из переменной kaspi_telegram_bot (или TELEGRAM_PAYMENTS_BOT_TOKEN), а если их нет — из TELEGRAM_BOT_TOKEN.{" "}<button className="sm" onClick={testPayments} disabled={busy}>Проверить платёжный бот</button>
         </p>
       )}
       {configured && (
