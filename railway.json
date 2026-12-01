@@ -7,7 +7,7 @@
     "preDeployCommand": [
       "npx prisma db push --skip-generate"
     ],
-    "startCommand": "npx prisma db push --skip-generate && npm start",
+    "startCommand": "npx prisma db push --skip-generate && (npx tsx scripts/sync-admin.ts || true) && npm start",
     "healthcheckPath": "/api/health",
     "healthcheckTimeout": 120,
     "restartPolicyType": "ON_FAILURE",
