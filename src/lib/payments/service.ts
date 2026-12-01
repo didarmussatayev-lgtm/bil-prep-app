@@ -143,7 +143,10 @@ export async function claimTransfer(paymentId: string, userId: string) {
   }
   if (telegramConfigured()) {
     const p = await prisma.payment.findUnique({ where: { id: paymentId }, select: { amount: true, months: true, user: { select: { login: true } } } });
-    if (p) void notifyAdmins(`💸 <b>Оплата на проверке</b>\nУченик: <b>${esc(p.user.login)}</b>\nСумма: <b>${p.amount.toLocaleString("ru-RU")} ₸</b> · ${p.months} мес.\nПроверьте Kaspi и подтвердите в админке → Оплаты.`).catch(() => {});
+    if (p) void notifyAdmins(`💸 <b>Оплата на проверке</b>\nУченик: <b>${esc(p.user.login)}</b>\nСумма: <b>${p.amount.toLocaleString("ru-RU")} ₸</b> · ${p.months} мес.\nПроверьте Kaspi и нажмите кнопку ниже.`, [
+      { text: "✅ Подтверждаю", data: `pay:ok:${paymentId}` },
+      { text: "❌ Отклонить", data: `pay:no:${paymentId}` },
+    ]).catch(() => {});
   }
   return true;
 }
