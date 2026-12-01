@@ -8,10 +8,19 @@ export function TelegramStatus() {
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
   const [buttons, setButtons] = useState<boolean | null>(null);
+  const [bot, setBot] = useState<string | null>(null);
+  const [other, setOther] = useState(false);
   useEffect(() => {
     call("/api/admin/telegram").then((d) => setConfigured(d.configured)).catch(() => setConfigured(false));
-    call("/api/admin/telegram/webhook").then((d) => setButtons(!!d.active)).catch(() => setButtons(false));
+    call("/api/admin/telegram/webhook").then((d) => { setButtons(!!d.active); setBot(d.bot ?? null); setOther(!!d.otherWebhook); }).catch(() => setButtons(false));
   }, []);
+  async function disableButtons() {
+    if (!confirm("Выключить кнопки в Telegram? Сообщения будут приходить без кнопок.")) return;
+    setBusy(true); setMsg("");
+    try { await call("/api/admin/telegram/webhook", "DELETE"); setButtons(false); setOther(false); setMsg("Кнопки выключены."); }
+    catch (e) { setMsg(`Не получилось: ${(e as Error).message}`); }
+    setBusy(false);
+  }
   async function enableButtons() {
     setBusy(true); setMsg("");
     try { await call("/api/admin/telegram/webhook", "POST"); setButtons(true); setMsg("Кнопки включены: под сообщением об оплате появятся «Подтверждаю» и «Отклонить»."); }
@@ -34,8 +43,15 @@ export function TelegramStatus() {
       {configured && <button className="sm" onClick={test} disabled={busy}>{busy ? "Отправляем…" : "Отправить тестовое сообщение"}</button>}
       {configured && (
         <p style={{ margin: "10px 0 0" }}>
+          Бот сайта: <b>{bot ? `@${bot}` : "не удалось определить"}</b>. Если это не тот бот, проверьте TELEGRAM_BOT_TOKEN в Railway.
+        </p>
+      )}
+      {configured && (
+        <p style={{ margin: "10px 0 0" }}>
           Кнопки «Подтверждаю / Отклонить» в Telegram: {buttons ? <span className="ok">включены</span> : <span className="err">выключены</span>}{" "}
-          {!buttons && <button className="sm primary" onClick={enableButtons} disabled={busy}>Включить кнопки</button>}
+          {!buttons && <button className="sm primary" onClick={enableButtons} disabled={busy}>Включить кнопки</button>}{" "}
+          {buttons && <button className="sm" onClick={disableButtons} disabled={busy}>Выключить кнопки</button>}
+          {other && !buttons && <span className="muted" style={{ display: "block", marginTop: 4, fontSize: 13 }}>У этого бота уже стоит чужой адрес приёма. «Включить кнопки» заменит его: убедитесь, что бот не используется в другом проекте.</span>}
         </p>
       )}
       {msg && <p role="status" style={{ margin: "8px 0 0" }}>{msg}</p>}
