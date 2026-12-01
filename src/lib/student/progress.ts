@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { getLang } from "@/lib/i18n/server";
 import { pick } from "@/lib/i18n/content";
 import { sectionFilter, topicFilter } from "@/lib/student/access";
+import { getGate } from "@/lib/student/gate";
 import { Prisma } from "@prisma/client";
 import { ensureTopicCounts } from "@/lib/student/topic-counts";
 
@@ -13,6 +14,7 @@ export type TopicRow = {
   practiceTotal: number; // задач type=open
   practiceSolved: number; // из них решено верно
   testTotal: number; // вопросов type=test_choice
+  locked?: boolean; // платный ученик: тема откроется после предыдущей
 };
 export type SectionRow = { id: string; title: string; level: number; topics: TopicRow[] };
 
@@ -56,7 +58,9 @@ export async function listSubjects() {
 
 /** Оглавление предмета (разделы → темы) с прогрессом конкретного ученика. */
 export async function getCourseTree(subjectId: string, userId: string): Promise<SectionRow[]> {
-  const [lang, access, tf] = await Promise.all([getLang(), sectionFilter(userId), topicFilter(userId), ensureTopicCounts()]);
+  const [lang, access, tf0, gate] = await Promise.all([getLang(), sectionFilter(userId), topicFilter(userId), getGate(userId), ensureTopicCounts()]);
+  // у платного ученика закрытые темы показываем с замком (доступ к ним закрыт отдельно, в topicFilter)
+  const tf = gate.gated ? {} : tf0;
   const sections = await prisma.section.findMany({
     where: { subjectId, ...access },
     orderBy: { order: "asc" },
@@ -96,6 +100,7 @@ export async function getCourseTree(subjectId: string, userId: string): Promise<
       practiceTotal: t.practiceCount ?? 0,
       practiceSolved: solved.get(t.id) ?? 0,
       testTotal: t.testCount ?? 0,
+      ...(gate.gated ? { locked: !gate.unlocked.has(t.id) } : {}),
     })),
   }));
 }

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { ApiError, handleApiError, requireApiUser } from "@/lib/auth/guards";
-import { startAttempt, startPaperAttempt, type TestScope } from "@/lib/student/tests";
+import { startAttempt, startBookExam, startPaperAttempt, type TestScope } from "@/lib/student/tests";
 
 const SCOPES: TestScope[] = ["topic", "section", "full"];
 
@@ -14,6 +14,12 @@ export async function POST(req: Request) {
     if (body?.scope === "paper") {
       if (typeof body.subject !== "string" || typeof body.paperId !== "string") throw new ApiError(400, "Неверные параметры теста");
       const a = await startPaperAttempt(user.id, { subjectSlug: body.subject, paperId: body.paperId, mode: body.mode === "practice" ? "practice" : "exam" });
+      return NextResponse.json({ id: a.id });
+    }
+
+    if (body?.scope === "book") {
+      if (typeof body.subject !== "string" || !Number.isInteger(body.level)) throw new ApiError(400, "Неверные параметры экзамена");
+      const a = await startBookExam(user.id, { subjectSlug: body.subject, level: body.level });
       return NextResponse.json({ id: a.id });
     }
 

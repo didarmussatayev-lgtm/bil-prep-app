@@ -6,6 +6,7 @@ import { getT } from "@/lib/i18n/server";
 import { bilCrumb } from "@/lib/student/nav";
 import { requireUser } from "@/lib/auth/guards";
 import { allowedLevels, getAccess } from "@/lib/student/access";
+import { getGate } from "@/lib/student/gate";
 import { getCourseTree, getSubjectBySlug } from "@/lib/student/progress";
 
 export default async function PracticeTocPage({ params }: { params: Promise<{ subject: string }> }) {
@@ -29,7 +30,7 @@ export default async function PracticeTocPage({ params }: { params: Promise<{ su
       />
       <h1 className={ui.h1}>{t("Закрепление")}</h1>
       <p className={ui.lead}>{t("Выберите тему, чтобы решать задачи по ней.")}</p>
-      <TopicToc sections={sections} subjectSlug={slug} allowedLevels={access.topicIds ? [...new Set(sections.map((s) => s.level))] : allowedLevels(access, subject.id)} mode="practice" basePath={`/bil/${slug}/practice`} />
+      <TopicToc sections={sections} subjectSlug={slug} allowedLevels={access.topicIds ? [...new Set(sections.map((s) => s.level))] : allowedLevels(access, subject.id)} mode="practice" gate={await getGate(user.id)} subjectId={subject.id} basePath={`/bil/${slug}/practice`} />
     </main>
   );
 }

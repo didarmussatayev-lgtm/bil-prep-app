@@ -2,6 +2,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { getT } from "@/lib/i18n/server";
 import { getAccess } from "@/lib/student/access";
+import { getGate } from "@/lib/student/gate";
 import { pick } from "@/lib/i18n/content";
 import { getLang } from "@/lib/i18n/server";
 import styles from "./gami.module.css";
@@ -45,8 +46,14 @@ export async function ContinueCard({ userId }: { userId: string }) {
   }
 
   const learned = await prisma.progress.findMany({ where: { userId, learnedAt: { not: null } }, select: { topicId: true } });
+  // платный ученик с пошаговым открытием: ведём на первую открытую и ещё не пройденную тему
+  const gate = await getGate(userId);
+  const gatedId = gate.gated ? ([...gate.nextTopic.values()].find(Boolean) ?? null) : null;
+  if (gate.gated && !gatedId) return null;
   const next = await prisma.topic.findFirst({
-    where: { hidden: false, id: { notIn: learned.map((l) => l.topicId) }, section: { subject: { slug: "math" } } },
+    where: gatedId
+      ? { id: gatedId }
+      : { hidden: false, id: { notIn: learned.map((l) => l.topicId) }, section: { subject: { slug: "math" } } },
     orderBy: [{ section: { order: "asc" } }, { order: "asc" }],
     select: topicSel.select,
   });
