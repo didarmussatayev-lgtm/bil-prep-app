@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import styles from "./login.module.css";
 import { useT } from "@/lib/i18n/client";
 import { LangSwitch } from "@/components/auth/LangSwitch";
 import { DEMO_LOGIN, DEMO_PASSWORD, SITE_INFO } from "@/lib/site-info";
 
-export function LoginForm({ notice, stats, selfPrice }: { notice?: string; stats?: { topics: number; tasks: number } | null; selfPrice?: number | null }) {
+export function LoginForm({ notice, stats, selfPrice, canRegister }: { notice?: string; stats?: { topics: number; tasks: number } | null; selfPrice?: number | null; canRegister?: boolean }) {
   const t = useT();
   const [login, setLogin] = useState("");
   const [password, setPassword] = useState("");
@@ -53,26 +54,11 @@ export function LoginForm({ notice, stats, selfPrice }: { notice?: string; stats
                 ? t("{a} тем и {b} задач с проверкой ответа, пробные тесты по предметам.", { a: nf(stats.topics), b: nf(stats.tasks) })
                 : t("Темы, задачи с проверкой ответа и пробные тесты по предметам.")}
             </p>
-
-            {/* настоящий экран ученика: задача с вариантами и номерами вопросов */}
-            <div className={styles.shot} aria-hidden="true">
-              <div className={styles.shotHead}><span className={styles.shotKicker}>2.1</span><span className={styles.shotBar}><i /></span></div>
-              <p className={styles.shotQ}>2/5 + 1/5 = ?</p>
-              <ul className={styles.shotOpts}>
-                <li className={styles.shotOn}><b>A</b>3/5</li>
-                <li><b>B</b>3/10</li>
-                <li><b>C</b>2/5</li>
-                <li><b>D</b>1/5</li>
-              </ul>
-              <div className={styles.shotNums}>
-                {[1, 2, 3, 4, 5, 6].map((n) => <span key={n} className={n === 1 ? styles.shotCur : n < 1 ? styles.shotDone : undefined}>{n}</span>)}
-              </div>
-            </div>
           </section>
 
           <section className={styles.sheet} data-enter aria-labelledby="login-h">
             <h2 id="login-h" className={styles.formTitle}>{t("Вход для учеников")}</h2>
-            <p className={styles.lead}>{t("Логин и пароль выдаёт администратор.")}</p>
+            <p className={styles.lead}>{canRegister ? t("Введите логин и пароль от вашего аккаунта.") : t("Логин и пароль выдаёт администратор.")}</p>
 
             {notice && <p className={styles.notice} role="status">{notice}</p>}
 
@@ -105,6 +91,7 @@ export function LoginForm({ notice, stats, selfPrice }: { notice?: string; stats
             <button className={styles.button} onClick={() => submit()} disabled={busy || !login || !password}>
               {busy ? t("Входим…") : t("Войти в кабинет")}
             </button>
+            {canRegister && <p className={styles.altLink}>{t("Нет аккаунта?")} <Link href="/register">{t("Создать аккаунт")}</Link></p>}
           </section>
         </div>
 
@@ -122,9 +109,13 @@ export function LoginForm({ notice, stats, selfPrice }: { notice?: string; stats
         <section className={styles.block} aria-labelledby="price-h">
           <h2 id="price-h" className={styles.blockTitle}>{t("Форматы и цены")}</h2>
           <ul className={styles.prices}>
-            <li><h3>{t("Офлайн")}</h3><p className={styles.price}>{t("{n} ₸ в месяц", { n: nf(SITE_INFO.offlinePrice) })}</p><p>{t("Занятия с преподавателем очно.")}</p></li>
-            <li><h3>{t("Онлайн")}</h3><p className={styles.price}>{t("{n} ₸ в месяц", { n: nf(SITE_INFO.onlinePrice) })}</p><p>{t("Занятия с преподавателем онлайн.")}</p></li>
-            <li><h3>{t("Самостоятельное обучение")}</h3><p className={styles.price}>{t("{n} ₸ в месяц", { n: nf(selfPrice ?? SITE_INFO.selfPriceFallback) })}</p><p>{t("Доступ к сайту: теория, задачи и тесты с правильными решениями и ответами.")}</p></li>
+            <li><h3>{t("Офлайн")}</h3><p className={styles.price}>{t("{n} ₸ в месяц", { n: nf(SITE_INFO.offlinePrice) })}</p><p>{t("Занятия с преподавателем очно.")}</p><a className={styles.cardBtn} href={`https://wa.me/${SITE_INFO.phone.replace("+", "")}?text=${encodeURIComponent(t("Здравствуйте! Хочу записаться на офлайн-занятия."))}`} target="_blank" rel="noopener noreferrer">{t("Записаться")}</a></li>
+            <li><h3>{t("Онлайн")}</h3><p className={styles.price}>{t("{n} ₸ в месяц", { n: nf(SITE_INFO.onlinePrice) })}</p><p>{t("Занятия с преподавателем онлайн.")}</p><a className={styles.cardBtn} href={`https://wa.me/${SITE_INFO.phone.replace("+", "")}?text=${encodeURIComponent(t("Здравствуйте! Хочу записаться на онлайн-занятия."))}`} target="_blank" rel="noopener noreferrer">{t("Записаться")}</a></li>
+            <li><h3>{t("Самостоятельное обучение")}</h3><p className={styles.price}>{t("{n} ₸ в месяц", { n: nf(selfPrice ?? SITE_INFO.selfPriceFallback) })}</p><p>{t("Доступ к сайту: теория, задачи и тесты с правильными решениями и ответами.")}</p>
+              {canRegister
+                ? <Link className={styles.cardBtnPrimary} href="/register">{t("Купить доступ")}</Link>
+                : <a className={styles.cardBtnPrimary} href={`https://wa.me/${SITE_INFO.phone.replace("+", "")}?text=${encodeURIComponent(t("Здравствуйте! Хочу купить доступ к сайту."))}`} target="_blank" rel="noopener noreferrer">{t("Купить доступ")}</a>}
+            </li>
           </ul>
         </section>
 
