@@ -92,3 +92,5 @@
 .cardBtnPrimary { color: var(--on-accent); background: var(--accent); box-shadow: 0 4px 0 var(--accent-shade); }
 .cardBtn:active, .cardBtnPrimary:active { transform: translateY(4px); box-shadow: none; }
 .cardBtn:focus-visible, .cardBtnPrimary:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+.dateApply { margin-top: 6px; font-weight: 800; color: var(--accent-text) !important; }
