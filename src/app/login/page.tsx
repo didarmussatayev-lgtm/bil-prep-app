@@ -3,6 +3,7 @@ import { getSession } from "@/lib/auth/session";
 import { getT } from "@/lib/i18n/server";
 import { prisma } from "@/lib/prisma";
 import { listActivePlans } from "@/lib/payments/service";
+import { paywallEnabled } from "@/lib/payments/config";
 import { ensureDemoUser } from "@/lib/demo";
 import { LoginForm } from "./LoginForm";
 
@@ -31,5 +32,5 @@ export default async function LoginPage({
     .catch(() => null);
   // цена самостоятельного обучения — из тарифов (то, что реально платит ученик)
   const selfPrice = await listActivePlans().then((p) => (p.length === 1 ? p[0].price : null)).catch(() => null);
-  return <LoginForm notice={reason && NOTICES[reason] ? t(NOTICES[reason]) : undefined} stats={stats} selfPrice={selfPrice} />;
+  return <LoginForm notice={reason && NOTICES[reason] ? t(NOTICES[reason]) : undefined} stats={stats} selfPrice={selfPrice} canRegister={paywallEnabled()} />;
 }
