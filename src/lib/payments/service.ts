@@ -2,7 +2,7 @@ import "server-only";
 import { prisma } from "@/lib/prisma";
 import { ApiError } from "@/lib/auth/guards";
 import { MAX_PENDING_PER_USER, PAYMENT_TTL_MS } from "./config";
-import { notifyAdmins, esc, telegramConfigured } from "@/lib/telegram";
+import { notifyAdmins, esc, paymentsConfigured } from "@/lib/telegram";
 import { classify, createInvoice, createQr, getStatus, KaspiError } from "./kaspi";
 
 const MONTH_MS = 30 * 24 * 60 * 60 * 1000;
@@ -141,12 +141,12 @@ export async function claimTransfer(paymentId: string, userId: string) {
     if (!p) throw new ApiError(404, "Платёж не найден");
     return false; // уже отправлена или обработана
   }
-  if (telegramConfigured()) {
+  if (paymentsConfigured()) {
     const p = await prisma.payment.findUnique({ where: { id: paymentId }, select: { amount: true, months: true, user: { select: { login: true } } } });
     if (p) void notifyAdmins(`💸 <b>Оплата на проверке</b>\nУченик: <b>${esc(p.user.login)}</b>\nСумма: <b>${p.amount.toLocaleString("ru-RU")} ₸</b> · ${p.months} мес.\nПроверьте Kaspi и нажмите кнопку ниже.`, [
       { text: "✅ Подтверждаю", data: `pay:ok:${paymentId}` },
       { text: "❌ Отклонить", data: `pay:no:${paymentId}` },
-    ]).catch(() => {});
+    ], "payments").catch(() => {});
   }
   return true;
 }

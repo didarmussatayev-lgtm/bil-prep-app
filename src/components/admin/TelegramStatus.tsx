@@ -14,6 +14,12 @@ export function TelegramStatus() {
     call("/api/admin/telegram").then((d) => setConfigured(d.configured)).catch(() => setConfigured(false));
     call("/api/admin/telegram/webhook").then((d) => { setButtons(!!d.active); setBot(d.bot ?? null); setOther(!!d.otherWebhook); }).catch(() => setButtons(false));
   }, []);
+  async function testPayments() {
+    setBusy(true); setMsg("");
+    try { await call("/api/admin/telegram/webhook", "PUT"); setMsg("Сообщение от платёжного бота отправлено — проверьте Telegram."); }
+    catch (e) { setMsg(`Не получилось: ${(e as Error).message}`); }
+    setBusy(false);
+  }
   async function disableButtons() {
     if (!confirm("Выключить кнопки в Telegram? Сообщения будут приходить без кнопок.")) return;
     setBusy(true); setMsg("");
@@ -43,7 +49,7 @@ export function TelegramStatus() {
       {configured && <button className="sm" onClick={test} disabled={busy}>{busy ? "Отправляем…" : "Отправить тестовое сообщение"}</button>}
       {configured && (
         <p style={{ margin: "10px 0 0" }}>
-          Бот сайта: <b>{bot ? `@${bot}` : "не удалось определить"}</b>. Если это не тот бот, проверьте TELEGRAM_BOT_TOKEN в Railway.
+          Платёжный бот (оплаты и кнопки): <b>{bot ? `@${bot}` : "не удалось определить"}</b>. Токен берётся из TELEGRAM_PAYMENTS_BOT_TOKEN, а если его нет — из TELEGRAM_BOT_TOKEN.{" "}<button className="sm" onClick={testPayments} disabled={busy}>Проверить платёжный бот</button>
         </p>
       )}
       {configured && (

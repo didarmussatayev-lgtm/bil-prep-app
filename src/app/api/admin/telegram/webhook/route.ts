@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin";
-import { telegramConfigured, tgCall, webhookSecret } from "@/lib/telegram";
+import { notifyAdmins, paymentsConfigured, tgCall, webhookSecret } from "@/lib/telegram";
 
 const publicOrigin = (req: Request) => {
   if (process.env.APP_URL) return process.env.APP_URL.replace(/\/$/, "");
@@ -12,7 +12,7 @@ const publicOrigin = (req: Request) => {
 // GET — подключены ли кнопки (webhook указывает на наш сайт)
 export async function GET(req: Request) {
   const g = await requireAdmin(); if (g.error) return g.error;
-  if (!telegramConfigured()) return NextResponse.json({ configured: false, active: false });
+  if (!paymentsConfigured()) return NextResponse.json({ configured: false, active: false });
   const [info, me] = await Promise.all([tgCall("getWebhookInfo", {}), tgCall("getMe", {})]);
   const url = (info.result as { url?: string } | undefined)?.url ?? "";
   const bot = (me.result as { username?: string } | undefined)?.username ?? null;
@@ -22,7 +22,7 @@ export async function GET(req: Request) {
 // POST — подключить кнопки: сообщаем Telegram адрес нашего webhook и секрет
 export async function POST(req: Request) {
   const g = await requireAdmin(); if (g.error) return g.error;
-  if (!telegramConfigured()) return NextResponse.json({ ok: false, error: "Не заданы TELEGRAM_BOT_TOKEN и TELEGRAM_CHAT_ID" }, { status: 400 });
+  if (!paymentsConfigured()) return NextResponse.json({ ok: false, error: "Не заданы TELEGRAM_PAYMENTS_BOT_TOKEN (или TELEGRAM_BOT_TOKEN) и TELEGRAM_CHAT_ID" }, { status: 400 });
   const r = await tgCall("setWebhook", { url: `${publicOrigin(req)}/api/telegram/webhook`, secret_token: webhookSecret(), allowed_updates: ["callback_query"], drop_pending_updates: true });
   return r.ok ? NextResponse.json({ ok: true }) : NextResponse.json({ ok: false, error: r.description ?? "Telegram не принял адрес" }, { status: 502 });
 }
@@ -32,4 +32,12 @@ export async function DELETE() {
   const g = await requireAdmin(); if (g.error) return g.error;
   const r = await tgCall("deleteWebhook", { drop_pending_updates: false });
   return r.ok ? NextResponse.json({ ok: true }) : NextResponse.json({ ok: false, error: r.description ?? "Telegram не ответил" }, { status: 502 });
+}
+
+// PUT — тестовое сообщение платёжным ботом (проверить токен отдельного бота)
+export async function PUT() {
+  const g = await requireAdmin(); if (g.error) return g.error;
+  if (!paymentsConfigured()) return NextResponse.json({ ok: false, error: "Не задан токен платёжного бота" }, { status: 400 });
+  const r = await notifyAdmins("✅ Проверка связи: платёжный бот подключён. Здесь появятся оплаты с кнопками «Подтверждаю / Отклонить».", undefined, "payments");
+  return r.sent > 0 ? NextResponse.json({ ok: true }) : NextResponse.json({ ok: false, error: r.error ?? "Не отправилось" }, { status: 502 });
 }

@@ -1,5 +1,6 @@
 // Уведомления админу в Telegram. Настройка — переменные окружения (на Railway: Variables):
-//   TELEGRAM_BOT_TOKEN — токен бота от @BotFather
+//   TELEGRAM_BOT_TOKEN — токен бота от @BotFather (заявки «Не смог решить», достижения)
+//   TELEGRAM_PAYMENTS_BOT_TOKEN — токен отдельного бота для оплат (кнопки «Подтверждаю / Отклонить»); если не задан, используется TELEGRAM_BOT_TOKEN
 //   TELEGRAM_CHAT_ID   — id чата (можно несколько через запятую, например два админа)
 //   APP_URL            — адрес сайта для ссылки в сообщении (необязательно)
 // Без переменных уведомления молча отключены. Отправка никогда не ломает основной запрос.
@@ -7,6 +8,9 @@
 import { createHmac } from "node:crypto";
 
 const API = () => process.env.TELEGRAM_API_BASE || "https://api.telegram.org"; // TELEGRAM_API_BASE — только для тестов
+
+const paymentsToken = () => process.env.TELEGRAM_PAYMENTS_BOT_TOKEN || process.env.TELEGRAM_BOT_TOKEN;
+export const paymentsConfigured = () => !!paymentsToken() && chatIds().length > 0;
 
 export const telegramConfigured = () => !!process.env.TELEGRAM_BOT_TOKEN && chatIds().length > 0;
 export const chatIds = () => (process.env.TELEGRAM_CHAT_ID ?? "").split(",").map((s) => s.trim()).filter(Boolean);
@@ -16,8 +20,9 @@ export const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;")
 /** Отправляет HTML-сообщение всем админским чатам. Возвращает число доставленных; ошибки не бросает. */
 export type TgButton = { text: string; data: string };
 
-export async function notifyAdmins(html: string, buttons?: TgButton[]): Promise<{ sent: number; failed: number; error?: string }> {
-  const token = process.env.TELEGRAM_BOT_TOKEN;
+/** bot: "payments" — отправить отдельным ботом для оплат (TELEGRAM_PAYMENTS_BOT_TOKEN). */
+export async function notifyAdmins(html: string, buttons?: TgButton[], bot: "main" | "payments" = "main"): Promise<{ sent: number; failed: number; error?: string }> {
+  const token = bot === "payments" ? paymentsToken() : process.env.TELEGRAM_BOT_TOKEN;
   const ids = chatIds();
   if (!token || ids.length === 0) return { sent: 0, failed: 0, error: "not_configured" };
   let sent = 0, failed = 0, error: string | undefined;
@@ -91,9 +96,9 @@ export function queueAchievementNotification(userId: string, login: string, line
 }
 
 
-/** Вызов Bot API (кнопки, ответы на нажатия, webhook). Токен в лог не пишем; ошибки не бросает. */
+/** Вызов Bot API платёжного бота (кнопки, ответы на нажатия, webhook). Токен в лог не пишем; ошибки не бросает. */
 export async function tgCall(method: string, body: Record<string, unknown>): Promise<{ ok: boolean; description?: string; result?: unknown }> {
-  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const token = paymentsToken();
   if (!token) return { ok: false, description: "not_configured" };
   try {
     const res = await fetch(`${API()}/bot${token}/${method}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(7000) });
@@ -105,5 +110,5 @@ export async function tgCall(method: string, body: Record<string, unknown>): Pro
 
 /** Секрет, которым Telegram подписывает запросы на наш webhook (заголовок X-Telegram-Bot-Api-Secret-Token). Выводится из токена бота. */
 export function webhookSecret(): string {
-  return createHmac("sha256", process.env.TELEGRAM_BOT_TOKEN ?? "").update("almath-telegram-webhook").digest("hex");
+  return createHmac("sha256", paymentsToken() ?? "").update("almath-telegram-webhook").digest("hex");
 }
