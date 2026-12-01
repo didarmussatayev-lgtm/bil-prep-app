@@ -6,11 +6,13 @@ import { hashPassword } from "@/lib/auth/password";
 import { checkLoginRate, registerLoginFailure } from "@/lib/auth/rate-limit";
 import { createSession } from "@/lib/auth/session";
 import { paywallEnabled } from "@/lib/payments/config";
+import { claimTransfer, startTransfer } from "@/lib/payments/service";
 
 const RESERVED = new Set(["admin", "administrator", "student", "студент", "root", "demo"]);
 const schema = z.object({
   login: z.string().trim().min(3).max(32).regex(/^[\w.-]+$/).transform((v) => v.toLowerCase()),
   password: z.string().min(8).max(200),
+  planId: z.string().max(40).optional(), // с тарифом: сразу создаём заявку «Я оплатил(а)» (перевод на Kaspi)
 });
 
 // POST /api/auth/register — ученик сам создаёт аккаунт. Доступно только при включённой оплате:
@@ -32,7 +34,7 @@ export async function POST(req: Request) {
   if (!parsed.success) {
     return NextResponse.json({ error: t("Логин: 3–32 символа (буквы, цифры, . _ -), пароль: от 8 символов") }, { status: 400 });
   }
-  const { login, password } = parsed.data;
+  const { login, password, planId } = parsed.data;
   if (RESERVED.has(login) || (await prisma.user.findUnique({ where: { login }, select: { id: true } }))) {
     return NextResponse.json({ error: t("Такой логин уже занят") }, { status: 409 });
   }
@@ -45,5 +47,13 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: t("Такой логин уже занят") }, { status: 409 }); // гонка двух регистраций
   }
   await createSession(user.id, { ip, userAgent: req.headers.get("user-agent") });
+  if (planId) {
+    try {
+      const pay = await startTransfer(user.id, planId);
+      await claimTransfer(pay.id, user.id); // заявка сразу «ждёт проверки», админу уходит уведомление
+    } catch {
+      /* аккаунт создан; оплатить можно со страницы «Доступ» */
+    }
+  }
   return NextResponse.json({ ok: true, redirectTo: "/account/subscription" }, { status: 201 });
 }
