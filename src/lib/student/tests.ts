@@ -234,7 +234,7 @@ export async function finishAttempt(userId: string, attemptId: string) {
 }
 
 
-/** Экзамен по книге (предмет + уровень). Доступен платному ученику, когда пройдены все темы книги. */
+/** Экзамен по книге (предмет + уровень). Платному ученику доступен всегда, проходить темы перед ним не обязательно. */
 export async function startBookExam(userId: string, input: { subjectSlug: string; level: number }) {
   const subject = await prisma.subject.findUnique({ where: { slug: input.subjectSlug }, select: { id: true } });
   if (!subject) throw new ApiError(404, "Предмет не найден");
@@ -242,7 +242,7 @@ export async function startBookExam(userId: string, input: { subjectSlug: string
   if (!gate.gated) throw new ApiError(400, "Экзамен по книге нужен только при пошаговом открытии материала");
   const book = gate.books.get(bookKey(subject.id, input.level));
   if (!book) throw new ApiError(404, "Книга не найдена");
-  if (book.state === "locked") throw new ApiError(403, "Экзамен откроется, когда вы пройдёте все темы книги", "BOOK_LOCKED");
+  if (book.state === "locked") throw new ApiError(403, "В этой книге нет тестовых вопросов: пройдите темы по порядку", "BOOK_LOCKED");
 
   const poolRows = await prisma.task.findMany({
     where: { topicId: { in: book.topicIds }, type: "test_choice", hidden: false },

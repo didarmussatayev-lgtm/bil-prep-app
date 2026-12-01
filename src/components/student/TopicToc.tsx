@@ -65,11 +65,11 @@ function ExamBox({ gate, subjectId, subjectSlug, level, title, t }: { gate: Gate
   return (
     <div className={ui.examBox} data-state={book.state}>
       <p className={ui.examTitle}><span aria-hidden="true">{book.state === "passed" ? "🏆" : book.state === "open" ? "📝" : "🔒"} </span>{t("Экзамен по книге «{n}»", { n: title })}</p>
-      {book.state === "locked" && <p className={ui.muted}>{t("Откроется, когда вы пройдёте все темы книги. Сдайте экзамен на {p}% и выше, чтобы открыть следующую книгу.", { p: BOOK_EXAM_PASS_PERCENT })}</p>}
+      {book.state === "locked" && <p className={ui.muted}>{t("В этой книге нет тестовых вопросов: следующая книга откроется, когда вы пройдёте все её темы.")}</p>}
       {book.state === "open" && (
         <>
           <p className={ui.muted}>
-            {t("Вопросов: {n}, время: {m} мин. Нужно набрать не менее {p}%, чтобы открыть следующую книгу.", { n: q, m: BOOK_EXAM_CONFIG.timeLimitSeconds / 60, p: BOOK_EXAM_PASS_PERCENT })}
+            {t("Вопросов: {n}, время: {m} мин. Можно сдать в любой момент, не проходя все темы: наберите не менее {p}% — откроются все темы книги и следующая книга.", { n: q, m: BOOK_EXAM_CONFIG.timeLimitSeconds / 60, p: BOOK_EXAM_PASS_PERCENT })}
             {book.bestPct !== null && <> {t("Лучший результат: {p}%.", { p: book.bestPct })}</>}
           </p>
           <div className={ui.actions}>
@@ -77,7 +77,7 @@ function ExamBox({ gate, subjectId, subjectSlug, level, title, t }: { gate: Gate
           </div>
         </>
       )}
-      {book.state === "passed" && <p className={ui.muted}>{book.bestPct !== null ? t("Экзамен сдан: {p}%. Следующая книга открыта.", { p: book.bestPct }) : t("Книга пройдена. Следующая книга открыта.")}</p>}
+      {book.state === "passed" && <p className={ui.muted}>{book.bestPct !== null ? t("Экзамен сдан: {p}%. Все темы книги и следующая книга открыты.", { p: book.bestPct }) : t("Книга пройдена. Следующая книга открыта.")}</p>}
     </div>
   );
 }
