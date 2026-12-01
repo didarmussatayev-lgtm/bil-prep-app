@@ -9,10 +9,13 @@ import "./admin.css";
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   await requireAdmin();
   const { expiresAt } = await requireSession();
-  const openHelp = await prisma.helpRequest.count({ where: { status: "open" } });
+  const [openHelp, openPay] = await Promise.all([
+    prisma.helpRequest.count({ where: { status: "open" } }),
+    prisma.payment.count({ where: { method: "transfer", status: "pending", claimedAt: { not: null } } }),
+  ]);
   return (
     <div className="adm">
-      <AdminNav openHelp={openHelp} />
+      <AdminNav openHelp={openHelp} openPay={openPay} />
       <SessionWatcher expiresAt={expiresAt.toISOString()} />
       <main>{children}</main>
     </div>

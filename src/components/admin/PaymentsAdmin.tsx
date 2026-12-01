@@ -3,12 +3,12 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 type Plan = { id: string; title: string; months: number; price: number; active: boolean };
-type Pay = { id: string; login: string; amount: number; months: number; method: string; status: string; note: string | null; createdAt: string };
+type Pay = { id: string; login: string; amount: number; months: number; method: string; status: string; note: string | null; createdAt: string; claimed: boolean };
 
 const STATUS: Record<string, [string, string]> = {
   pending: ["Ждём оплату", "warn"], paid: ["Оплачено", "good"], failed: ["Отклонено", "bad"], expired: ["Истекло", ""], lost: ["Проверить вручную", "bad"],
 };
-const METHOD: Record<string, string> = { qr: "QR", invoice: "Счёт", manual: "Вручную" };
+const METHOD: Record<string, string> = { qr: "QR", invoice: "Счёт", manual: "Вручную", transfer: "Перевод" };
 
 async function send(url: string, method: string, body: unknown) {
   const r = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -35,6 +35,25 @@ export function PaymentsAdmin({ plans, payments }: { plans: Plan[]; payments: Pa
     <>
       {err && <p className="err" role="alert">{err}</p>}
       {ok && <p className="ok" role="status">{ok}</p>}
+
+      {payments.some((p) => p.method === "transfer" && p.status === "pending" && p.claimed) && (
+        <>
+          <h2>Ждут проверки</h2>
+          <div className="stack">
+            {payments.filter((p) => p.method === "transfer" && p.status === "pending" && p.claimed).map((p) => (
+              <div key={p.id} className="card">
+                <div className="row" style={{ marginBottom: 0 }}>
+                  <b>{p.login}</b>
+                  <span>{p.amount.toLocaleString("ru-RU")} ₸ · {p.months} мес.</span>
+                  <span className="muted grow">{new Date(p.createdAt).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</span>
+                  <button className="primary sm" onClick={() => confirm(`Деньги ${p.amount.toLocaleString("ru-RU")} ₸ от ${p.login} пришли на Kaspi? Доступ будет продлён.`) && run(() => send(`/api/admin/payments/${p.id}`, "POST", { action: "confirm" }), "Платёж подтверждён")}>Пришло</button>
+                  <button className="sm" onClick={() => run(() => send(`/api/admin/payments/${p.id}`, "POST", { action: "reject" }))}>Не пришло</button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
 
       <h2>Тарифы</h2>
       <div className="stack">
@@ -106,7 +125,7 @@ export function PaymentsAdmin({ plans, payments }: { plans: Plan[]; payments: Pa
             <thead><tr><th>Дата</th><th>Ученик</th><th>Сумма</th><th>Способ</th><th>Статус</th><th /></tr></thead>
             <tbody>
               {payments.map((p) => {
-                const [label, tone] = STATUS[p.status] ?? [p.status, ""];
+                const [label, tone] = p.method === "transfer" && p.status === "pending" ? (p.claimed ? ["Ждёт проверки", "warn"] : ["Не нажал «Я оплатил»", ""]) : STATUS[p.status] ?? [p.status, ""];
                 const open = p.status === "pending" || p.status === "lost";
                 return (
                   <tr key={p.id}>

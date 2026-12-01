@@ -24,3 +24,8 @@
 @keyframes pulse { 50% { opacity: .25; } }
 @media (prefers-reduced-motion: reduce) { .dot { animation: none; } }
 .doneTitle { font-size: 1.5rem; font-weight: 800; color: var(--accent-text); }
+
+.steps { margin: 0; padding-left: 1.2rem; display: grid; gap: 10px; }
+.steps li { line-height: 1.45; }
+.copyNum { padding: 2px 8px; font-family: ui-monospace, Menlo, Consolas, monospace; background: var(--surface-2); border-radius: 8px; white-space: nowrap; }
+.copyBtn { padding: 4px 10px; font: inherit; font-size: 0.8rem; font-weight: 800; color: var(--blue-shade); background: var(--surface); border: 2px solid var(--border); border-radius: 10px; cursor: pointer; }
