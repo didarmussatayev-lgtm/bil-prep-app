@@ -104,3 +104,42 @@ export const getGate = cache(async (userId: string): Promise<Gate> => {
   }
   return { gated: true, unlocked, completed, books, nextTopic };
 });
+
+
+/** Порог для пробных вариантов: следующий вариант открывается при результате от PAPER_PASS_PERCENT %. */
+export const PAPER_PASS_PERCENT = 90;
+
+export type PaperGate = { gated: boolean; unlocked: Set<string>; best: Map<string, number> };
+
+/**
+ * Пробные варианты предмета для платного ученика открываются по одному: внутри группы (тренировочные / прошлогодние)
+ * по порядку, следующий — когда в предыдущем набрано PAPER_PASS_PERCENT % и больше. Засчитывается режим «Экзамен»
+ * (с таймером); у варианта без таймера — любая завершённая попытка. Тренировка варианта с таймером не засчитывается:
+ * вопросы фиксированы, и иначе их можно было бы выучить без ограничений.
+ */
+export const getPaperGate = cache(async (userId: string, subjectId: string): Promise<PaperGate> => {
+  const g = await getGate(userId);
+  if (!g.gated) return { gated: false, unlocked: new Set(), best: new Map() };
+  const [papers, attempts] = await Promise.all([
+    prisma.examPaper.findMany({ where: { subjectId, hidden: false }, orderBy: [{ groupKey: "asc" }, { order: "asc" }], select: { id: true, groupKey: true, timeLimitSeconds: true } }),
+    prisma.testAttempt.findMany({ where: { userId, subjectId, scope: "paper", finishedAt: { not: null } }, select: { paperId: true, deadlineAt: true, score: true, total: true } }),
+  ]);
+  const limit = new Map(papers.map((p) => [p.id, p.timeLimitSeconds]));
+  const best = new Map<string, number>();
+  for (const a of attempts) {
+    if (!a.paperId) continue;
+    const counts = limit.get(a.paperId) ? a.deadlineAt !== null : true;
+    if (!counts) continue;
+    best.set(a.paperId, Math.max(best.get(a.paperId) ?? 0, pct(a.score, a.total)));
+  }
+  const unlocked = new Set<string>();
+  let prevGroup = "";
+  let prevPassed = true;
+  for (const p of papers) {
+    if (p.groupKey !== prevGroup) { prevGroup = p.groupKey; prevPassed = true; }
+    const done = (best.get(p.id) ?? -1) >= PAPER_PASS_PERCENT;
+    if (prevPassed || done) unlocked.add(p.id);
+    prevPassed = done;
+  }
+  return { gated: true, unlocked, best };
+});

@@ -7,7 +7,7 @@ import { HelpFlag } from "@/components/tasks/HelpFlag";
 import { TaskContent } from "@/components/tasks/TaskContent";
 import { parseFigures, parseOptions } from "@/lib/content/types";
 import { WEAK_THRESHOLD_PERCENT, type BreakdownRow } from "@/lib/student/tests";
-import { BOOK_EXAM_PASS_PERCENT, TOPIC_PASS_PERCENT, getGate } from "@/lib/student/gate";
+import { BOOK_EXAM_PASS_PERCENT, PAPER_PASS_PERCENT, TOPIC_PASS_PERCENT, getGate } from "@/lib/student/gate";
 import { ProgressBar } from "./ProgressBar";
 import ui from "./ui.module.css";
 
@@ -18,6 +18,7 @@ type Attempt = {
   topicId?: string | null;
   sectionId?: string | null;
   paperId?: string | null;
+  deadlineAt?: Date | null;
   startedAt?: Date;
   finishedAt?: Date | null;
   id: string;
@@ -63,6 +64,8 @@ export async function TestResult({ attempt, slug }: { attempt: Attempt; slug: st
   const gate = await getGate(attempt.userId);
   const gatedTopic = gate.gated && attempt.scope === "topic";
   const isBook = attempt.scope === "book";
+  const gatedPaper = gate.gated && attempt.scope === "paper";
+  const paperTimed = gatedPaper && attempt.paperId ? !!(await prisma.examPaper.findUnique({ where: { id: attempt.paperId }, select: { timeLimitSeconds: true } }))?.timeLimitSeconds : false;
 
   // время прохождения и сравнение с прошлой попыткой того же теста
   const secs = attempt.startedAt && attempt.finishedAt ? Math.max(0, Math.round((attempt.finishedAt.getTime() - attempt.startedAt.getTime()) / 1000)) : null;
@@ -100,6 +103,20 @@ export async function TestResult({ attempt, slug }: { attempt: Attempt; slug: st
         )}
       </section>
 
+      {gatedPaper && (
+        <section className={ui.callout} role="status">
+          {paperTimed && !attempt.deadlineAt ? (
+            <strong>{tr("Тренировка не открывает следующий вариант. Пройдите этот вариант в режиме «Экзамен».")}</strong>
+          ) : pct(score, total) >= PAPER_PASS_PERCENT ? (
+            <strong>{tr("Отлично! Следующий пробный вариант открыт.")}</strong>
+          ) : (
+            <>
+              <strong>{tr("Чтобы открыть следующий вариант, нужно набрать не менее {p}%.", { p: PAPER_PASS_PERCENT })}</strong>
+              <p className={ui.muted}>{tr("Разберите ошибки ниже и пройдите вариант в режиме «Экзамен» ещё раз.")}</p>
+            </>
+          )}
+        </section>
+      )}
       {isBook && (
         <section className={ui.callout} role="status">
           {pct(score, total) >= BOOK_EXAM_PASS_PERCENT ? (

@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { ApiError } from "@/lib/auth/guards";
 import { onTestFinished } from "@/lib/gamification/engine";
 import { getAccess, sectionFilter, topicFilter } from "@/lib/student/access";
-import { bookKey, BOOK_EXAM_PASS_PERCENT, getGate } from "@/lib/student/gate";
+import { bookKey, getGate, getPaperGate } from "@/lib/student/gate";
 import { hasPendingFigure, parseFigures, parseOptions } from "@/lib/content/types";
 
 export type TestScope = "topic" | "section" | "full"; // + "paper" — отдельно (startPaperAttempt)
@@ -68,6 +68,8 @@ export async function startPaperAttempt(
   if (!subject) throw new ApiError(404, "Предмет не найден");
   const paper = await prisma.examPaper.findFirst({ where: { id: input.paperId, subjectId: subject.id, hidden: false } });
   if (!paper || !(await canOpenPapers(userId, subject.id))) throw new ApiError(404, "Вариант не найден");
+  const pg = await getPaperGate(userId, subject.id);
+  if (pg.gated && !pg.unlocked.has(paper.id)) throw new ApiError(403, "Этот вариант откроется, когда вы наберёте 90% и больше в предыдущем (в режиме «Экзамен»)", "PAPER_LOCKED");
   const questionIds = paper.questionIds as string[];
   if (questionIds.length === 0) throw new ApiError(400, "В этом варианте пока нет вопросов", "NO_QUESTIONS");
 
