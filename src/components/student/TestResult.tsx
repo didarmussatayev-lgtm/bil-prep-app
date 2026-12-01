@@ -120,7 +120,7 @@ export async function TestResult({ attempt, slug }: { attempt: Attempt; slug: st
       {isBook && (
         <section className={ui.callout} role="status">
           {pct(score, total) >= BOOK_EXAM_PASS_PERCENT ? (
-            <strong>{tr("Экзамен сдан! Следующая книга открыта.")}</strong>
+            <strong>{tr("Экзамен сдан! Все темы книги и следующая книга открыты.")}</strong>
           ) : (
             <>
               <strong>{tr("Экзамен не сдан: нужно набрать не менее {p}%.", { p: BOOK_EXAM_PASS_PERCENT })}</strong>
