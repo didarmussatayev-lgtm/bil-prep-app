@@ -7,12 +7,14 @@ import { HelpFlag } from "@/components/tasks/HelpFlag";
 import { TaskContent } from "@/components/tasks/TaskContent";
 import { parseFigures, parseOptions } from "@/lib/content/types";
 import { WEAK_THRESHOLD_PERCENT, type BreakdownRow } from "@/lib/student/tests";
+import { BOOK_EXAM_PASS_PERCENT, TOPIC_PASS_PERCENT, getGate } from "@/lib/student/gate";
 import { ProgressBar } from "./ProgressBar";
 import ui from "./ui.module.css";
 
 type Attempt = {
   scope?: string;
   subjectId?: string;
+  level?: number | null;
   topicId?: string | null;
   sectionId?: string | null;
   paperId?: string | null;
@@ -58,6 +60,9 @@ export async function TestResult({ attempt, slug }: { attempt: Attempt; slug: st
 
   const score = attempt.score ?? 0;
   const total = attempt.total;
+  const gate = await getGate(attempt.userId);
+  const gatedTopic = gate.gated && attempt.scope === "topic";
+  const isBook = attempt.scope === "book";
 
   // время прохождения и сравнение с прошлой попыткой того же теста
   const secs = attempt.startedAt && attempt.finishedAt ? Math.max(0, Math.round((attempt.finishedAt.getTime() - attempt.startedAt.getTime()) / 1000)) : null;
@@ -94,6 +99,31 @@ export async function TestResult({ attempt, slug }: { attempt: Attempt; slug: st
           </ul>
         )}
       </section>
+
+      {isBook && (
+        <section className={ui.callout} role="status">
+          {pct(score, total) >= BOOK_EXAM_PASS_PERCENT ? (
+            <strong>{tr("Экзамен сдан! Следующая книга открыта.")}</strong>
+          ) : (
+            <>
+              <strong>{tr("Экзамен не сдан: нужно набрать не менее {p}%.", { p: BOOK_EXAM_PASS_PERCENT })}</strong>
+              <p className={ui.muted}>{tr("Повторите темы, где результат ниже, и пересдайте экзамен — вопросы подберутся заново.")}</p>
+            </>
+          )}
+        </section>
+      )}
+      {gatedTopic && (
+        <section className={ui.callout} role="status">
+          {pct(score, total) >= TOPIC_PASS_PERCENT ? (
+            <strong>{tr("Тема пройдена! Следующая тема открыта.")}</strong>
+          ) : (
+            <>
+              <strong>{tr("Чтобы открыть следующую тему, нужно набрать не менее {p}%.", { p: TOPIC_PASS_PERCENT })}</strong>
+              <p className={ui.muted}>{tr("Повторите материал и пройдите тест ещё раз — вопросы подберутся заново.")}</p>
+            </>
+          )}
+        </section>
+      )}
 
       {attempt.scope === "paper" && (
         <section>
@@ -172,7 +202,7 @@ export async function TestResult({ attempt, slug }: { attempt: Attempt; slug: st
       })}
 
       <div className={ui.actions}>
-        <Link href={attempt.scope === "paper" ? `/bil/${slug}/papers` : `/bil/${slug}/test`} className={ui.btn}>{attempt.scope === "paper" ? tr("К вариантам") : tr("К выбору тестов")}</Link>
+        <Link href={attempt.scope === "paper" ? `/bil/${slug}/papers` : isBook || gatedTopic ? `/bil/${slug}/learn` : `/bil/${slug}/test`} className={ui.btn}>{attempt.scope === "paper" ? tr("К вариантам") : isBook || gatedTopic ? tr("К темам") : tr("К выбору тестов")}</Link>
         <Link href={`/bil/${slug}`} className={ui.btnGhost}>{tr("К предмету")}</Link>
       </div>
     </div>

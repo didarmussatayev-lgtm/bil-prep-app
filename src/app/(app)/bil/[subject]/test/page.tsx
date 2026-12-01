@@ -48,7 +48,9 @@ export default async function TestIndexPage({ params }: { params: Promise<{ subj
   const sectionTitle = new Map(tree.map((s) => [s.id, s.title]));
   const topicTitle = new Map(topics.map((t) => [t.id, t.title]));
   const label = (a: (typeof attempts)[number]) =>
-    a.scope === "full"
+    a.scope === ("book" as typeof a.scope)
+      ? t("Экзамен по книге")
+      : a.scope === "full"
       ? t("Сборный тест")
       : a.scope === "section"
         ? (sectionTitle.get(a.sectionId ?? "") ?? t("Тест по разделу"))

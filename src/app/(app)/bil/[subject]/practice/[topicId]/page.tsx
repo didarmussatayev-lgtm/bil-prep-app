@@ -13,6 +13,7 @@ import { requireUser } from "@/lib/auth/guards";
 import { hasPendingFigure, parseFigures, toPublicTask } from "@/lib/content/types";
 import { flattenTopics, getCourseTree, getSubjectBySlug } from "@/lib/student/progress";
 import { TEST_CONFIG } from "@/lib/student/tests";
+import { TOPIC_PASS_PERCENT, getGate } from "@/lib/student/gate";
 
 export default async function TopicPracticePage({
   params,
@@ -70,7 +71,7 @@ export default async function TopicPracticePage({
       {testQuestions > 0 && (
         <section className={ui.testCard}>
           <strong>{t("Тест по теме")}</strong>
-          <p className={ui.muted}>{t("Вопросов: {n}. Без таймера, разбор — после завершения.", { n: testQuestions })}</p>
+          <p className={ui.muted}>{t("Вопросов: {n}. Без таймера, разбор — после завершения.", { n: testQuestions })}{(await getGate(user.id)).gated && <> {t("Чтобы открыть следующую тему, наберите не менее {p}%.", { p: TOPIC_PASS_PERCENT })}</>}</p>
           <div className={ui.actions}>
             <StartTestButton subject={slug} scope="topic" topicId={topic.id} label={t("Пройти тест по теме")} />
           </div>

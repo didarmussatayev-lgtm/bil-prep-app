@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { ApiError } from "@/lib/auth/guards";
 import { onTestFinished } from "@/lib/gamification/engine";
 import { getAccess, sectionFilter, topicFilter } from "@/lib/student/access";
+import { bookKey, BOOK_EXAM_PASS_PERCENT, getGate } from "@/lib/student/gate";
 import { hasPendingFigure, parseFigures, parseOptions } from "@/lib/content/types";
 
 export type TestScope = "topic" | "section" | "full"; // + "paper" — отдельно (startPaperAttempt)
@@ -14,6 +15,9 @@ export const TEST_CONFIG: Record<TestScope, { questions: number; timeLimitSecond
   section: { questions: 20, timeLimitSeconds: null }, // без таймера; для «мягкого» — задайте секунды
   full: { questions: 40, timeLimitSeconds: 60 * 60 },
 };
+
+/** Экзамен по книге: вопросы из всех тестовых вопросов книги, по кругу по темам. Сдан — от BOOK_EXAM_PASS_PERCENT %. */
+export const BOOK_EXAM_CONFIG = { questions: 20, timeLimitSeconds: 40 * 60 };
 
 /** Тема считается «слабым местом», если верных ответов меньше этого процента. */
 export const WEAK_THRESHOLD_PERCENT = 60;
@@ -225,4 +229,37 @@ export async function finishAttempt(userId: string, attemptId: string) {
   }
 
   return prisma.testAttempt.findUniqueOrThrow({ where: { id: attempt.id } });
+}
+
+
+/** Экзамен по книге (предмет + уровень). Доступен платному ученику, когда пройдены все темы книги. */
+export async function startBookExam(userId: string, input: { subjectSlug: string; level: number }) {
+  const subject = await prisma.subject.findUnique({ where: { slug: input.subjectSlug }, select: { id: true } });
+  if (!subject) throw new ApiError(404, "Предмет не найден");
+  const gate = await getGate(userId);
+  if (!gate.gated) throw new ApiError(400, "Экзамен по книге нужен только при пошаговом открытии материала");
+  const book = gate.books.get(bookKey(subject.id, input.level));
+  if (!book) throw new ApiError(404, "Книга не найдена");
+  if (book.state === "locked") throw new ApiError(403, "Экзамен откроется, когда вы пройдёте все темы книги", "BOOK_LOCKED");
+
+  const poolRows = await prisma.task.findMany({
+    where: { topicId: { in: book.topicIds }, type: "test_choice", hidden: false },
+    select: { id: true, topicId: true, imageParamsJson: true },
+  });
+  const pool = poolRows.filter((t) => !hasPendingFigure(parseFigures(t.imageParamsJson)));
+  if (pool.length === 0) throw new ApiError(400, "В этой книге пока нет тестовых вопросов", "NO_QUESTIONS");
+
+  const questionIds = pickBalanced(pool, BOOK_EXAM_CONFIG.questions);
+  return prisma.testAttempt.create({
+    data: {
+      userId,
+      subjectId: subject.id,
+      scope: "book",
+      level: input.level,
+      questionIds,
+      total: questionIds.length,
+      deadlineAt: new Date(Date.now() + BOOK_EXAM_CONFIG.timeLimitSeconds * 1000),
+    },
+    select: { id: true },
+  });
 }

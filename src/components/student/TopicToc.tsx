@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { learnStatus, practiceStatus, SUBJECT_LEVELS, type SectionRow, type Status, type TopicRow } from "@/lib/student/progress";
 import { getT } from "@/lib/i18n/server";
+import { StartTestButton } from "./StartTestButton";
+import { BOOK_EXAM_PASS_PERCENT, bookKey, type Gate } from "@/lib/student/gate";
+import { BOOK_EXAM_CONFIG } from "@/lib/student/tests";
 import ui from "./ui.module.css";
 
 const LABEL: Record<Status, string> = {
@@ -25,8 +28,13 @@ function TopicList({ topics, mode, basePath, t: tt }: { topics: TopicRow[]; mode
     <ul className={ui.topicList}>
       {topics.map((t) => {
         const status = mode === "learn" ? learnStatus(t) : practiceStatus(t);
-        const clickable = !(mode === "practice" && t.practiceTotal === 0);
-        const inner = (
+        const clickable = !t.locked && !(mode === "practice" && t.practiceTotal === 0);
+        const inner = t.locked ? (
+          <>
+            <span className={ui.topicTitle}><span aria-hidden="true">🔒 </span>{t.title}</span>
+            <span className={`${ui.badge} ${ui.badgeNone}`}>{tt("Закрыто")}</span>
+          </>
+        ) : (
           <>
             <span className={ui.topicTitle}>{t.title}</span>
             {mode === "practice" && t.practiceTotal > 0 && (
@@ -40,12 +48,37 @@ function TopicList({ topics, mode, basePath, t: tt }: { topics: TopicRow[]; mode
             {clickable ? (
               <Link href={`${basePath}/${t.id}`} className={ui.topicRow}>{inner}</Link>
             ) : (
-              <div className={ui.topicRow}>{inner}</div>
+              <div className={ui.topicRow} style={t.locked ? { opacity: 0.6 } : undefined} title={t.locked ? tt("Откроется после предыдущей темы") : undefined}>{inner}</div>
             )}
           </li>
         );
       })}
     </ul>
+  );
+}
+
+/** Экзамен по книге (только при пошаговом открытии): закрыт → можно сдавать → сдан. */
+function ExamBox({ gate, subjectId, subjectSlug, level, title, t }: { gate: Gate; subjectId: string; subjectSlug: string; level: number; title: string; t: Tr }) {
+  const book = gate.books.get(bookKey(subjectId, level));
+  if (!book) return null;
+  const q = Math.min(book.pool, BOOK_EXAM_CONFIG.questions);
+  return (
+    <div className={ui.examBox} data-state={book.state}>
+      <p className={ui.examTitle}><span aria-hidden="true">{book.state === "passed" ? "🏆" : book.state === "open" ? "📝" : "🔒"} </span>{t("Экзамен по книге «{n}»", { n: title })}</p>
+      {book.state === "locked" && <p className={ui.muted}>{t("Откроется, когда вы пройдёте все темы книги. Сдайте экзамен на {p}% и выше, чтобы открыть следующую книгу.", { p: BOOK_EXAM_PASS_PERCENT })}</p>}
+      {book.state === "open" && (
+        <>
+          <p className={ui.muted}>
+            {t("Вопросов: {n}, время: {m} мин. Нужно набрать не менее {p}%, чтобы открыть следующую книгу.", { n: q, m: BOOK_EXAM_CONFIG.timeLimitSeconds / 60, p: BOOK_EXAM_PASS_PERCENT })}
+            {book.bestPct !== null && <> {t("Лучший результат: {p}%.", { p: book.bestPct })}</>}
+          </p>
+          <div className={ui.actions}>
+            <StartTestButton subject={subjectSlug} scope="book" level={level} label={book.bestPct !== null ? t("Пересдать экзамен") : t("Сдавать экзамен")} />
+          </div>
+        </>
+      )}
+      {book.state === "passed" && <p className={ui.muted}>{book.bestPct !== null ? t("Экзамен сдан: {p}%. Следующая книга открыта.", { p: book.bestPct }) : t("Книга пройдена. Следующая книга открыта.")}</p>}
+    </div>
   );
 }
 
@@ -79,12 +112,16 @@ export async function TopicToc({
   basePath,
   subjectSlug,
   allowedLevels,
+  gate,
+  subjectId,
 }: {
   sections: SectionRow[];
   mode: Mode;
   basePath: string; // ссылка на тему = `${basePath}/${topic.id}`
   subjectSlug?: string;
   allowedLevels?: number[]; // у ученика с ограниченным доступом — только открытые книги (уровни)
+  gate?: Gate; // платный ученик: замки на темах и экзамен после каждой книги
+  subjectId?: string;
 }) {
   const t = await getT();
   const levels = (subjectSlug ? SUBJECT_LEVELS[subjectSlug] : undefined)?.filter(
@@ -101,6 +138,9 @@ export async function TopicToc({
             <TopicList topics={section.topics} mode={mode} basePath={basePath} t={t} />
           </section>
         ))}
+        {gate?.gated && subjectId && subjectSlug && [...new Set(sections.map((s) => s.level))].sort((a, b) => a - b).map((level) => (
+          <ExamBox key={`exam-${level}`} gate={gate} subjectId={subjectId} subjectSlug={subjectSlug} level={level} title={sections.find((s) => s.level === level)?.title ?? ""} t={t} />
+        ))}
       </>
     );
   }
@@ -114,7 +154,7 @@ export async function TopicToc({
         const own = sections.filter((s) => s.level === level);
         const topics = own.flatMap((s) => s.topics);
         return (
-          <details key={level} className={ui.levelBox} open={level === firstFilled}>
+          <details key={level} className={ui.levelBox} open={level === firstFilled || (gate?.gated && own.some((s) => s.topics.some((x) => !x.locked && !gate.completed.has(x.id))))}>
             <summary className={ui.levelSummary}>
               <span className={ui.levelTitle}>{t(title)}</span>
               {own.length > 0 && <span className={ui.topicMeta}>{counter(topics, mode, t)}</span>}
@@ -126,6 +166,7 @@ export async function TopicToc({
                 {own.map((s) => (
                   <SectionBlock key={s.id} section={s} mode={mode} basePath={basePath} t={t} />
                 ))}
+                {gate?.gated && subjectId && subjectSlug && <ExamBox gate={gate} subjectId={subjectId} subjectSlug={subjectSlug} level={level} title={t(title)} t={t} />}
               </div>
             )}
           </details>

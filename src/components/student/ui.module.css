@@ -437,3 +437,10 @@ details[open] > .levelSummary::before, details[open] > .sectionSummary::before {
 
 /* совсем узкие экраны (320 px): аватар убираем, чтобы влезла кнопка «Выйти» */
 @media (max-width: 340px) { .whoInit { display: none; } .header { padding: 0 10px; } }
+
+/* экзамен по книге (платные ученики) */
+.examBox { margin: 16px 0 0; padding: 18px 20px; background: var(--surface); border: 2px solid var(--border); border-bottom-width: 5px; border-radius: var(--radius); }
+.examBox[data-state="open"] { border-color: var(--blue); background: var(--blue-soft); }
+.examBox[data-state="passed"] { border-color: var(--accent); background: var(--accent-soft); }
+.examTitle { margin: 0 0 6px; font-weight: 800; font-size: 1.05rem; }
+.examBox p { margin-top: 0; }

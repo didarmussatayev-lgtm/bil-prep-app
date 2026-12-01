@@ -346,6 +346,7 @@ enum TestScope {
   section
   full
   paper // пробный вариант (ExamPaper): фиксированный набор вопросов
+  book // экзамен по книге (предмет + level): нужно набрать 90%, чтобы открылась следующая книга
 }
 
 // Заменяет черновую TestAttempt: вопросы подбираются при старте и хранятся в самой попытке
@@ -359,6 +360,7 @@ model TestAttempt {
   sectionId   String?   @map("section_id")
   topicId     String?   @map("topic_id")
   paperId     String?   @map("paper_id") // для scope=paper
+  level       Int? // для scope=book: номер книги (Section.level)
   questionIds Json      @map("question_ids") // string[] в порядке показа
   answers     Json      @default("{}") // { [taskId]: "B" }
   startedAt   DateTime  @default(now()) @map("started_at")

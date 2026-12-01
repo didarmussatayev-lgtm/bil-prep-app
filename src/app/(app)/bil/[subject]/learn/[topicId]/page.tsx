@@ -13,6 +13,7 @@ import { requireUser } from "@/lib/auth/guards";
 import { parseExplanation } from "@/lib/content/types";
 import { StartTestButton } from "@/components/student/StartTestButton";
 import { TEST_CONFIG } from "@/lib/student/tests";
+import { TOPIC_PASS_PERCENT } from "@/lib/student/gate";
 import { flattenTopics, getCourseTree, getSubjectBySlug } from "@/lib/student/progress";
 
 export default async function TopicLearnPage({
@@ -59,8 +60,16 @@ export default async function TopicLearnPage({
         topicId={topic.id}
         initiallyLearned={flat[idx]?.learned ?? false}
         practiceHref={`/bil/${slug}/practice/${topic.id}`}
-        nextHref={next ? `/bil/${slug}/learn/${next.id}` : null}
+        nextHref={next && !next.locked ? `/bil/${slug}/learn/${next.id}` : null}
       />
+
+      {next?.locked && (
+        <p className={ui.callout}>
+          {testQuestions > 0
+            ? t("Следующая тема откроется после теста по этой теме: нужно набрать не менее {p}%.", { p: TOPIC_PASS_PERCENT })
+            : t("Следующая тема откроется, когда вы отметите эту тему изученной.")}
+        </p>
+      )}
 
       {testQuestions > 0 && (
         <section className={ui.testCard}>

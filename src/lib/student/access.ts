@@ -4,6 +4,7 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { SUBJECT_LEVELS } from "@/lib/student/progress";
 import { paywallEnabled } from "@/lib/payments/config";
+import { getGate } from "@/lib/student/gate";
 
 /**
  * Доступ ученика к материалам. «Книга» = (предмет, Section.level).
@@ -63,7 +64,10 @@ export async function sectionFilter(userId: string) {
 /** Ограничение по темам (только демо): подмешивается как `AND: [await topicFilter(id)]` рядом с sectionFilter. */
 export async function topicFilter(userId: string): Promise<Prisma.TopicWhereInput> {
   const a = await getAccess(userId);
-  return a.topicIds ? { id: { in: a.topicIds } } : {};
+  if (a.topicIds) return { id: { in: a.topicIds } };
+  // платный ученик: открыты только пройденные темы и следующая за ними (см. gate.ts)
+  const g = await getGate(userId);
+  return g.gated ? { id: { in: [...g.unlocked] } } : {};
 }
 
 export const allowedLevels = (a: Access, subjectId: string): number[] | undefined =>

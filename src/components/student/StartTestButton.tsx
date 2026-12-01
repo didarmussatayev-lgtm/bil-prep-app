@@ -10,13 +10,15 @@ export function StartTestButton({
   scope,
   sectionId,
   topicId,
+  level,
   label,
   disabled,
 }: {
   subject: string;
-  scope: "topic" | "section" | "full";
+  scope: "topic" | "section" | "full" | "book";
   sectionId?: string;
   topicId?: string;
+  level?: number; // для scope="book"
   label: string;
   disabled?: boolean;
 }) {
@@ -32,7 +34,7 @@ export function StartTestButton({
       const res = await fetch("/api/tests/start", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ subject, scope, sectionId, topicId }),
+        body: JSON.stringify({ subject, scope, sectionId, topicId, level }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
