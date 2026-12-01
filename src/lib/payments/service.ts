@@ -2,6 +2,7 @@ import "server-only";
 import { prisma } from "@/lib/prisma";
 import { ApiError } from "@/lib/auth/guards";
 import { MAX_PENDING_PER_USER, PAYMENT_TTL_MS } from "./config";
+import { notifyAdmins, esc, telegramConfigured } from "@/lib/telegram";
 import { classify, createInvoice, createQr, getStatus, KaspiError } from "./kaspi";
 
 const MONTH_MS = 30 * 24 * 60 * 60 * 1000;
@@ -118,4 +119,31 @@ export async function refreshPayment(paymentId: string, userId: string) {
   }
   p = await prisma.payment.findFirst({ where: { id: paymentId, userId } });
   return p!;
+}
+
+
+/** Перевод на личный Kaspi: счёта в Kaspi нет, платёж ждёт, пока ученик нажмёт «Я оплатил(а)», а админ подтвердит. */
+export async function startTransfer(userId: string, planId: string) {
+  const plan = await prisma.plan.findFirst({ where: { id: planId, active: true } });
+  if (!plan) throw new ApiError(404, "Тариф не найден");
+  // старые неотправленные попытки гасим: открытой остаётся одна
+  await prisma.payment.updateMany({ where: { userId, method: "transfer", status: "pending", claimedAt: null }, data: { status: "expired", note: "Заменено новой попыткой" } });
+  const waiting = await prisma.payment.count({ where: { userId, method: "transfer", status: "pending", claimedAt: { not: null } } });
+  if (waiting >= MAX_PENDING_PER_USER) throw new ApiError(429, "У вас уже есть заявки на проверке. Дождитесь подтверждения.");
+  return prisma.payment.create({ data: { userId, planId: plan.id, months: plan.months, amount: plan.price, method: "transfer" } });
+}
+
+/** Ученик нажал «Я оплатил(а)»: отмечаем заявку и сообщаем админу в Telegram. */
+export async function claimTransfer(paymentId: string, userId: string) {
+  const res = await prisma.payment.updateMany({ where: { id: paymentId, userId, method: "transfer", status: "pending", claimedAt: null }, data: { claimedAt: new Date() } });
+  if (res.count === 0) {
+    const p = await prisma.payment.findFirst({ where: { id: paymentId, userId, method: "transfer" }, select: { status: true } });
+    if (!p) throw new ApiError(404, "Платёж не найден");
+    return false; // уже отправлена или обработана
+  }
+  if (telegramConfigured()) {
+    const p = await prisma.payment.findUnique({ where: { id: paymentId }, select: { amount: true, months: true, user: { select: { login: true } } } });
+    if (p) void notifyAdmins(`💸 <b>Оплата на проверке</b>\nУченик: <b>${esc(p.user.login)}</b>\nСумма: <b>${p.amount.toLocaleString("ru-RU")} ₸</b> · ${p.months} мес.\nПроверьте Kaspi и подтвердите в админке → Оплаты.`).catch(() => {});
+  }
+  return true;
 }

@@ -6,7 +6,7 @@ import { PaymentsAdmin } from "@/components/admin/PaymentsAdmin";
 
 const STATUS_NOTE = {
   ok: ["good", "Kaspi подключён, сессия кассира жива"],
-  not_configured: ["warn", "Kaspi не настроен: задайте KASPI_POS_URL, KASPI_TOKEN_SN, KASPI_VTOKEN_SECRET (см. docs/PAYMENTS.md)"],
+  not_configured: ["", "Автоплатёж Kaspi не подключён: ученики платят переводом на ваш Kaspi, вы подтверждаете оплату вручную. Автоплатёж (для ИП/ТОО) настраивается по docs/PAYMENTS.md"],
   session_expired: ["bad", "Сессия кассира Kaspi истекла: войдите кассиром заново в сервисе kaspi-pos и обновите KASPI_TOKEN_SN и KASPI_VTOKEN_SECRET"],
   unreachable: ["bad", "Сервис kaspi-pos недоступен: проверьте KASPI_POS_URL и что сервис запущен"],
 } as const;
@@ -17,7 +17,7 @@ export default async function PaymentsPage() {
     prisma.plan.findMany({ orderBy: [{ order: "asc" }] }),
     prisma.payment.findMany({ orderBy: { createdAt: "desc" }, take: 100, include: { user: { select: { login: true } } } }),
     checkSession(),
-    prisma.payment.aggregate({ where: { status: "paid", method: { not: "manual" } }, _sum: { amount: true }, _count: true }),
+    prisma.payment.aggregate({ where: { status: "paid", method: { notIn: ["manual"] } }, _sum: { amount: true }, _count: true }),
   ]);
   const [tone, note] = STATUS_NOTE[kaspi];
 
@@ -27,13 +27,13 @@ export default async function PaymentsPage() {
       <p className={`tag ${tone}`} role="status">{note}</p>
       <p className="muted">
         Оплата для учеников {paywallEnabled() ? "включена" : "выключена (PAYWALL_ENABLED не равна true) — сайт работает как раньше"}.
-        {" "}Получено через Kaspi: {(paidSum._sum.amount ?? 0).toLocaleString("ru-RU")} ₸ ({paidSum._count} платежей).
+        {" "}Принято оплат: {(paidSum._sum.amount ?? 0).toLocaleString("ru-RU")} ₸ ({paidSum._count} платежей).
       </p>
       <PaymentsAdmin
         plans={plans.map((p) => ({ id: p.id, title: p.title, months: p.months, price: p.price, active: p.active }))}
         payments={payments.map((p) => ({
           id: p.id, login: p.user.login, amount: p.amount, months: p.months, method: p.method, status: p.status,
-          note: p.note, createdAt: p.createdAt.toISOString(),
+          note: p.note, createdAt: p.createdAt.toISOString(), claimed: !!p.claimedAt,
         }))}
       />
     </>

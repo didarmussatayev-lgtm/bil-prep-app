@@ -8,6 +8,7 @@ import { getT } from "@/lib/i18n/server";
 import { prisma } from "@/lib/prisma";
 import { paywallEnabled } from "@/lib/payments/config";
 import { kaspiConfigured } from "@/lib/payments/kaspi";
+import { KASPI_TRANSFER } from "@/lib/site-info";
 import { listActivePlans } from "@/lib/payments/service";
 
 const fmtDate = (d: Date) => d.toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" });
@@ -18,10 +19,11 @@ export default async function SubscriptionPage() {
   const t = await getT();
   if (!paywallEnabled()) redirect("/");
 
-  const [u, plans, history] = await Promise.all([
+  const [u, plans, history, pending] = await Promise.all([
     prisma.user.findUnique({ where: { id: user.id }, select: { freeAccess: true, accessUntil: true } }),
     listActivePlans(),
     prisma.payment.findMany({ where: { userId: user.id, status: "paid" }, orderBy: { paidAt: "desc" }, take: 5, select: { id: true, amount: true, months: true, paidAt: true } }),
+    prisma.payment.findFirst({ where: { userId: user.id, method: "transfer", status: "pending" }, orderBy: { createdAt: "desc" }, select: { id: true, amount: true, claimedAt: true } }),
   ]);
   const until = u?.accessUntil && u.accessUntil.getTime() > Date.now() ? u.accessUntil : null;
 
@@ -35,14 +37,17 @@ export default async function SubscriptionPage() {
       ) : until ? (
         <p className={ui.callout}>{t("Доступ открыт до {d}. Оплата продлит его.", { d: fmtDate(until) })}</p>
       ) : (
-        <p className={ui.callout}>{t("Доступ закрыт. Выберите тариф и оплатите через Kaspi — уроки откроются сразу.")}</p>
+        <p className={ui.callout}>{t("Доступ закрыт. Выберите тариф и оплатите через Kaspi — уроки откроются после подтверждения оплаты.")}</p>
       )}
 
-      {!u?.freeAccess && (kaspiConfigured() ? (
-        <PayPanel plans={plans.map((p) => ({ id: p.id, title: p.title, months: p.months, price: p.price }))} />
-      ) : (
-        <p className={ui.callout}>{t("Оплата через Kaspi сейчас недоступна. Напишите администратору — он откроет доступ вручную.")}</p>
-      ))}
+      {!u?.freeAccess && (
+        <PayPanel
+          plans={plans.map((p) => ({ id: p.id, title: p.title, months: p.months, price: p.price }))}
+          auto={kaspiConfigured()}
+          transfer={{ phone: KASPI_TRANSFER.phone, phoneView: KASPI_TRANSFER.phoneView, login: user.login }}
+          resume={pending ? { id: pending.id, amount: pending.amount, claimed: !!pending.claimedAt } : null}
+        />
+      )}
 
       {history.length > 0 && (
         <>

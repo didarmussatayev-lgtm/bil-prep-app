@@ -10,5 +10,8 @@ export const SITE_INFO = {
   selfPriceFallback: 20000,
 } as const;
 
+/** Личный Kaspi владельца: сюда ученики переводят деньги (способ «перевод»). */
+export const KASPI_TRANSFER = { phone: "87473609514", phoneView: "+7 747 360 95 14", holder: "" } as const;
+
 export const DEMO_LOGIN = "student";
 export const DEMO_PASSWORD = "student";
