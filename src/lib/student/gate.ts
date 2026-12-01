@@ -8,9 +8,9 @@ import { ensureTopicCounts } from "@/lib/student/topic-counts";
  * Последовательное открытие материала для учеников, которые платят за доступ (freeAccess=false):
  *  • сначала открыта одна тема; следующая открывается, когда по текущей пройден тест на TOPIC_PASS_PERCENT%
  *    (если в теме нет тестовых вопросов — когда тема отмечена изученной);
- *  • экзамен по каждой книге (предмет + уровень) доступен всегда, проходить все темы перед ним не нужно;
- *    сдан на BOOK_EXAM_PASS_PERCENT% и выше — открываются все темы этой книги и первая тема следующей.
- *    (Книга без тестовых вопросов проходится по темам.)
+ *  • экзамены по книгам (предмет + уровень) идут по порядку: открыт только экзамен первой книги, проходить все темы
+ *    перед ним не нужно; сдан на BOOK_EXAM_PASS_PERCENT% и выше — открываются все темы этой книги, первая тема
+ *    следующей книги и её экзамен. (Книга без тестовых вопросов проходится по темам.)
  * Админы, демо-аккаунт и ученики с бесплатным доступом не ограничиваются. Без PAYWALL_ENABLED не работает.
  */
 export const TOPIC_PASS_PERCENT = 60;
@@ -21,6 +21,7 @@ export type BookState = {
   level: number;
   topicIds: string[];
   state: "locked" | "open" | "passed";
+  lockedBy?: "previous" | "no-questions"; // почему закрыт: ждёт экзамен предыдущей книги / в книге нет тестовых вопросов
   bestPct: number | null; // лучший результат экзамена
   pool: number; // сколько тестовых вопросов в книге
 };
@@ -98,9 +99,15 @@ export const getGate = cache(async (userId: string): Promise<Gate> => {
       }
       const allDone = list.every((t) => completed.has(t.id));
       const pool = list.reduce((n, t) => n + (t.testCount ?? 0), 0);
-      // экзамен доступен всегда, если в книге есть тестовые вопросы; иначе книга проходится по темам
-      const state: BookState["state"] = passedByExam ? "passed" : pool > 0 ? "open" : allDone ? "passed" : "locked";
-      books.set(bookKey(subjectId, level), { subjectId, level, topicIds: list.map((t) => t.id), state, bestPct: best, pool });
+      // экзамены по порядку: открыт экзамен первой книги и тех, чья предыдущая книга сдана; без вопросов — книга проходится по темам
+      let state: BookState["state"];
+      let lockedBy: BookState["lockedBy"];
+      if (passedByExam) state = "passed";
+      else if (!prevBookPassed) { state = "locked"; lockedBy = "previous"; }
+      else if (pool > 0) state = "open";
+      else if (allDone) state = "passed";
+      else { state = "locked"; lockedBy = "no-questions"; }
+      books.set(bookKey(subjectId, level), { subjectId, level, topicIds: list.map((t) => t.id), state, lockedBy, bestPct: best, pool });
       prevBookPassed = state === "passed";
     }
     nextTopic.set(subjectId, next);

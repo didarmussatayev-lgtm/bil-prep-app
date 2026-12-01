@@ -65,7 +65,7 @@ function ExamBox({ gate, subjectId, subjectSlug, level, title, t }: { gate: Gate
   return (
     <div className={ui.examBox} data-state={book.state}>
       <p className={ui.examTitle}><span aria-hidden="true">{book.state === "passed" ? "🏆" : book.state === "open" ? "📝" : "🔒"} </span>{t("Экзамен по книге «{n}»", { n: title })}</p>
-      {book.state === "locked" && <p className={ui.muted}>{t("В этой книге нет тестовых вопросов: следующая книга откроется, когда вы пройдёте все её темы.")}</p>}
+      {book.state === "locked" && <p className={ui.muted}>{book.lockedBy === "previous" ? t("Откроется после того, как вы сдадите экзамен по предыдущей книге на {p}% и выше.", { p: BOOK_EXAM_PASS_PERCENT }) : t("В этой книге нет тестовых вопросов: следующая книга откроется, когда вы пройдёте все её темы.")}</p>}
       {book.state === "open" && (
         <>
           <p className={ui.muted}>
