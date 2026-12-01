@@ -14,9 +14,12 @@ export async function GET(req: Request) {
   const g = await requireAdmin(); if (g.error) return g.error;
   if (!paymentsConfigured()) return NextResponse.json({ configured: false, active: false });
   const [info, me] = await Promise.all([tgCall("getWebhookInfo", {}), tgCall("getMe", {})]);
-  const url = (info.result as { url?: string } | undefined)?.url ?? "";
+  const wi = (info.result as { url?: string; last_error_message?: string; last_error_date?: number; pending_update_count?: number } | undefined) ?? {};
+  const url = wi.url ?? "";
   const bot = (me.result as { username?: string } | undefined)?.username ?? null;
-  return NextResponse.json({ configured: true, active: url === `${publicOrigin(req)}/api/telegram/webhook`, bot, otherWebhook: !!url && url !== `${publicOrigin(req)}/api/telegram/webhook` });
+  // ошибка Telegram показываем, только если она свежая (последние 2 часа): старые не пугают после починки
+  const lastError = wi.last_error_message && wi.last_error_date && Date.now() / 1000 - wi.last_error_date < 7200 ? wi.last_error_message : null;
+  return NextResponse.json({ configured: true, active: url === `${publicOrigin(req)}/api/telegram/webhook`, bot, otherWebhook: !!url && url !== `${publicOrigin(req)}/api/telegram/webhook`, lastError, pending: wi.pending_update_count ?? 0 });
 }
 
 // POST — подключить кнопки: сообщаем Telegram адрес нашего webhook и секрет

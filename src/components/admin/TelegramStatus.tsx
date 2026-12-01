@@ -10,9 +10,10 @@ export function TelegramStatus() {
   const [buttons, setButtons] = useState<boolean | null>(null);
   const [bot, setBot] = useState<string | null>(null);
   const [other, setOther] = useState(false);
+  const [lastError, setLastError] = useState<string | null>(null);
   useEffect(() => {
     call("/api/admin/telegram").then((d) => setConfigured(d.configured)).catch(() => setConfigured(false));
-    call("/api/admin/telegram/webhook").then((d) => { setButtons(!!d.active); setBot(d.bot ?? null); setOther(!!d.otherWebhook); }).catch(() => setButtons(false));
+    call("/api/admin/telegram/webhook").then((d) => { setButtons(!!d.active); setBot(d.bot ?? null); setOther(!!d.otherWebhook); setLastError(d.lastError ?? null); }).catch(() => setButtons(false));
   }, []);
   async function testPayments() {
     setBusy(true); setMsg("");
@@ -56,7 +57,9 @@ export function TelegramStatus() {
         <p style={{ margin: "10px 0 0" }}>
           Кнопки «Подтверждаю / Отклонить» в Telegram: {buttons ? <span className="ok">включены</span> : <span className="err">выключены</span>}{" "}
           {!buttons && <button className="sm primary" onClick={enableButtons} disabled={busy}>Включить кнопки</button>}{" "}
+          {buttons && <button className="sm" onClick={enableButtons} disabled={busy}>Обновить подключение</button>}{" "}
           {buttons && <button className="sm" onClick={disableButtons} disabled={busy}>Выключить кнопки</button>}
+          {lastError && <span className="err" style={{ display: "block", marginTop: 4, fontSize: 13 }}>Telegram не смог доставить нажатие: {lastError}. Нажмите «Выключить кнопки», затем «Включить кнопки».</span>}
           {other && !buttons && <span className="muted" style={{ display: "block", marginTop: 4, fontSize: 13 }}>У этого бота уже стоит чужой адрес приёма. «Включить кнопки» заменит его: убедитесь, что бот не используется в другом проекте.</span>}
         </p>
       )}
