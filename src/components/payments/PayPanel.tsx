@@ -122,8 +122,8 @@ export function PayPanel({ plans, auto, transfer, resume }: { plans: Plan[]; aut
         <p className={styles.amount}>{fmt(started.amount)} ₸</p>
         {claimed ? (
           <>
-            <p role="status" className={styles.doneTitle}>{t("Заявка отправлена")}</p>
-            <p className={ui.muted}>{t("Мы проверим перевод и откроем доступ. Обычно это занимает несколько часов. Страница обновится сама.")}</p>
+            <p role="status" className={styles.doneTitle}>{t("Оплата отправлена на проверку")}</p>
+            <p className={ui.muted}>{t("Ждите подтверждения чека: мы проверим перевод и откроем доступ. Обычно это занимает несколько часов. Страница обновится сама.")}</p>
             <p className={styles.hint}><span className={styles.dot} aria-hidden="true" />{t("Ждём подтверждения…")}</p>
           </>
         ) : (
