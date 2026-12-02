@@ -61,7 +61,7 @@ const t11: EngTopic = {
   test: [],
 };
 
-export const TODAY_BOOK_1 = { slug: "today-1", title: "Комплексное пробное TODAY", level: 1, order: 1, topics: [t11].map(toSeed) as SeedTopic[] };
+export const TODAY_BOOK_1 = { slug: "today-1", title: "Комплексное пробное", level: 1, order: 1, topics: [t11].map(toSeed) as SeedTopic[] };
 export const TODAY_KK_TOPICS: Record<string, KkTopic> = { "today-1.1.1": toKk(t11) };
 
 export const TODAY_PAPERS: EngPaper[] = [

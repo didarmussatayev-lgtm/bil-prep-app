@@ -229,7 +229,7 @@ export const KK_SUBJECTS: Record<string, { name: string }> = {
   "nis-english": { name: "Ағылшын тілі" },
   "nis-russian": { name: "Орыс тілі" },
   "nis-kazakh": { name: "Қазақ тілі" },
-  "nis-today": { name: "TODAY кешенді сынағы" },
+  "nis-today": { name: "Кешенді сынақ" },
 };
 
 /** slug раздела → название */
@@ -258,7 +258,7 @@ export const KK_SECTIONS: Record<string, { title: string }> = {
   "ru-1": { title: "Орыс тілі. НЗМ емтиханы" },
   "nm-1": { title: "Математика. НЗМ емтиханы" },
   "kz-1": { title: "Қазақ тілі. НЗМ емтиханы" },
-  "today-1": { title: "TODAY кешенді сынағы" },
+  "today-1": { title: "Кешенді сынақ" },
   "logic-1": { title: "Сандар, әріптер және кестелер" },
   "logic-2": { title: "Фигуралар" },
   "logic-3": { title: "Логикалық есептер және кодтар" },
