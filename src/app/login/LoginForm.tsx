@@ -1,14 +1,16 @@
 "use client";
 
 import { useState } from "react";
+import { useLang } from "@/lib/i18n/client";
 import Link from "next/link";
 import styles from "./login.module.css";
 import { useT } from "@/lib/i18n/client";
 import { LangSwitch } from "@/components/auth/LangSwitch";
-import { DEMO_LOGIN, DEMO_PASSWORD, SITE_INFO } from "@/lib/site-info";
+import { DEMO_LOGIN, DEMO_PASSWORD, EXAMS, SITE_INFO } from "@/lib/site-info";
 
 export function LoginForm({ notice, stats, selfPrice, canRegister }: { notice?: string; stats?: { topics: number; tasks: number } | null; selfPrice?: number | null; canRegister?: boolean }) {
   const t = useT();
+  const lang = useLang();
   const [login, setLogin] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -103,6 +105,20 @@ export function LoginForm({ notice, stats, selfPrice, canRegister }: { notice?: 
               <span>{t("годы работы тренера в БИЛ")}</span>
               <i className={styles.factBar} aria-hidden="true"><u style={{ width: "100%" }} /></i>
             </li>
+          </ul>
+        </section>
+
+        <section className={styles.block} aria-labelledby="dates-h">
+          <h2 id="dates-h" className={styles.blockTitle}>{t("Даты регистрации и экзаменов")}</h2>
+          <ul className={styles.prices}>
+            {EXAMS.map((e) => (
+              <li key={e.key}>
+                <h3>{e.title}</h3>
+                <p className={styles.price}>{lang === "kk" ? e.exam.kk : e.exam.ru}</p>
+                <p>{t("Экзамен")}</p>
+                <p className={styles.dateApply}>{t("Регистрация: {d}", { d: lang === "kk" ? e.apply.kk : e.apply.ru })}</p>
+              </li>
+            ))}
           </ul>
         </section>
 

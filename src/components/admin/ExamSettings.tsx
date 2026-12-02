@@ -22,6 +22,12 @@ export function ExamSettings() {
     try { await call("/api/admin/exams", "PUT", { key: key.trim().toLowerCase(), title, date }); setDate(""); await load(); }
     catch (err) { setMsg((err as Error).message); }
   }
+  async function preset() {
+    setBusy(true); setMsg("");
+    try { await call("/api/admin/exams/preset", "POST"); await load(); setMsg("Даты экзаменов загружены: НИШ 26 марта, РФМШ 24 апреля, БИЛ 2 мая."); }
+    catch (err) { setMsg((err as Error).message); }
+    setBusy(false);
+  }
   async function backfill() {
     setBusy(true); setMsg("");
     try { const r = await call("/api/admin/gamification", "POST"); setMsg(`Готово: учеников ${r.students}, начислено записей XP ${r.xpRows}, достижений ${r.achievements}.`); }
@@ -39,6 +45,9 @@ export function ExamSettings() {
           <button className="sm danger" onClick={() => setDel(x)}>Удалить</button>
         </div>
       ))}
+      <div className="row" style={{ margin: "10px 0 0" }}>
+        <button className="sm" type="button" onClick={preset} disabled={busy}>Загрузить даты экзаменов (НИШ, РФМШ, БИЛ)</button>
+      </div>
       <form onSubmit={save} className="row" style={{ margin: "10px 0 0" }}>
         <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Название, например БИЛ" aria-label="Название экзамена" required style={{ width: 150 }} />
         <input value={key} onChange={(e) => setKey(e.target.value)} placeholder="код" aria-label="Код экзамена (латиницей)" required style={{ width: 90 }} title="Код: bil, nis, rfmsh. Один код — одна дата." />
