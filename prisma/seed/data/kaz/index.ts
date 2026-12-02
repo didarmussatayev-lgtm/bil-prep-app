@@ -78,3 +78,5 @@ const TEST_PAPERS: EngPaper[] = KZ_TESTS.map((p) => ({
 }));
 
 export const KAZ_PAPERS = [K01, K02, K03, K04, K05, K06, K07, K08, K09, K10, ...COLL, ...TEST_PAPERS];
+export { KZ5_BOOK_1 } from "./kz5-1";
+export { KZ5_BOOK_2 } from "./kz5-2";
