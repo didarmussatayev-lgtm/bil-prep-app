@@ -108,8 +108,8 @@ export function parseExplanation(raw: unknown): ExplanationBlock[] {
       if (list && list.ordered !== ordered) flushList();
       list ??= { items: [], ordered };
       list.items.push(line.replace(/^([-•]|\d+[.)]) /, ""));
-    } else if (line === "") {
-      flush();
+    } else if (line === "" || line === ":::") {
+      flush(); // одиночная `:::` (закрытие после :::figure) — не текст
     } else {
       flushList();
       buf.push(rawLine);

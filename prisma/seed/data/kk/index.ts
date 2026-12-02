@@ -50,6 +50,18 @@ import nis1_4 from "./nis-1/1.4";
 import nis1_5 from "./nis-1/1.5";
 import nis1_6 from "./nis-1/1.6";
 import nis1_7 from "./nis-1/1.7";
+import kh1_1 from "./kh-1/1.1";
+import kh1_2 from "./kh-1/1.2";
+import kh1_3 from "./kh-1/1.3";
+import kh1_4 from "./kh-1/1.4";
+import kh1_5 from "./kh-1/1.5";
+import kh2_1 from "./kh-2/2.1";
+import kh2_2 from "./kh-2/2.2";
+import kh2_3 from "./kh-2/2.3";
+import kh2_4 from "./kh-2/2.4";
+import kh2_5 from "./kh-2/2.5";
+import kh2_6 from "./kh-2/2.6";
+import kh2_7 from "./kh-2/2.7";
 import nis2_1 from "./nis-2/2.1";
 import nis2_2 from "./nis-2/2.2";
 import nis2_3 from "./nis-2/2.3";
@@ -234,6 +246,8 @@ export const KK_SUBJECTS: Record<string, { name: string }> = {
 
 /** slug раздела → название */
 export const KK_SECTIONS: Record<string, { title: string }> = {
+  "kh-1": { title: "Сандық сипаттамалар 1" },
+  "kh-2": { title: "Сандық сипаттамалар 2" },
   "math2-1": { title: "Математика 2. I бөлім. Бүтін сандар" },
   "math2-2": { title: "Математика 2. II бөлім. Рационал сандар" },
   "math2-3": { title: "Математика 2. III бөлім. 1–2 кітапты қайталау" },
@@ -281,6 +295,18 @@ export const KK_TOPICS: Record<string, KkTopic> = {
   "nis-2.2.1": nis2_1,
   "nis-2.2.2": nis2_2,
   "nis-2.2.3": nis2_3,
+  "kh-1.1.1": kh1_1,
+  "kh-1.1.2": kh1_2,
+  "kh-1.1.3": kh1_3,
+  "kh-1.1.4": kh1_4,
+  "kh-1.1.5": kh1_5,
+  "kh-2.2.1": kh2_1,
+  "kh-2.2.2": kh2_2,
+  "kh-2.2.3": kh2_3,
+  "kh-2.2.4": kh2_4,
+  "kh-2.2.5": kh2_5,
+  "kh-2.2.6": kh2_6,
+  "kh-2.2.7": kh2_7,
   "nis-2.2.4": nis2_4,
   "nis-2.2.5": nis2_5,
   "nis-2.2.6": nis2_6,

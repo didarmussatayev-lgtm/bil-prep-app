@@ -54,6 +54,9 @@ Postgres; `kaspi-pos-automation` пока не нужен). Интерфейс R
   НИШ 26.03.2027, РФМШ 24.04.2027, БИЛ 02.05.2027).
 - Скиллы в репозитории: `design-taste-frontend`, `emilkowalski/skills`, `impeccable` (бинарники движка в `.gitignore`, ставятся `npx impeccable install`).
 
+- **«Количественные характеристики 1–2»** — книги `kh-1`/`kh-2` (level 2–3) в «Математике (НИШ)», ru + kk, см. `docs/pipeline/BRIEF-quant.md`.
+  Темы создаются скрытыми (`hideNew` у раздела) — включить в админке после просмотра.
+
 ## Как добавлять книги и предметы (ближайший план)
 1. Контент пишется файлами в `prisma/seed/data/<предмет>/…` по формату `docs/content-format.md` (темы, задачи `open` для закрепления и
    `test_choice` с вариантами A–E для тестов; рисунки и разметка дробей `{a/b}`), регистрируется в `ALL_SUBJECTS` в `prisma/seed/index.ts`.
