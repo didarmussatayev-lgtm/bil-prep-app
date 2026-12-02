@@ -61,6 +61,7 @@ import kh2_3 from "./kh-2/2.3";
 import kh2_4 from "./kh-2/2.4";
 import kh2_5 from "./kh-2/2.5";
 import kh2_6 from "./kh-2/2.6";
+import kh2_7 from "./kh-2/2.7";
 import nis2_1 from "./nis-2/2.1";
 import nis2_2 from "./nis-2/2.2";
 import nis2_3 from "./nis-2/2.3";
@@ -305,6 +306,7 @@ export const KK_TOPICS: Record<string, KkTopic> = {
   "kh-2.2.4": kh2_4,
   "kh-2.2.5": kh2_5,
   "kh-2.2.6": kh2_6,
+  "kh-2.2.7": kh2_7,
   "nis-2.2.4": nis2_4,
   "nis-2.2.5": nis2_5,
   "nis-2.2.6": nis2_6,
