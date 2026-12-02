@@ -51,7 +51,7 @@ const ALL_SUBJECTS = [
   { name: "Английский язык", slug: "nis-english", order: 4, sections: [ENG_BOOK_1, ENG_BOOK_2] },
   { name: "Русский язык", slug: "nis-russian", order: 5, sections: [RUS_BOOK_1] },
   { name: "Казахский язык", slug: "nis-kazakh", order: 6, sections: [KAZ_BOOK_1] },
-  { name: "Комплексное пробное TODAY", slug: "nis-today", order: 7, sections: [TODAY_BOOK_1] },
+  { name: "Комплексное пробное", slug: "nis-today", order: 7, sections: [TODAY_BOOK_1] },
 ];
 
 /** SEED_ONLY="grade5,logic" — загрузить только эти предметы (по slug); пусто = все. Нужен автозапуску из GitHub Actions. */
@@ -228,8 +228,8 @@ async function main() {
 
   for (const subjectDef of SUBJECTS) {
     const subject = await prisma.subject.upsert({
-      where: { name: subjectDef.name },
-      update: { slug: subjectDef.slug, order: subjectDef.order, i18n: kkBag(KK_SUBJECTS[subjectDef.slug]) },
+      where: { slug: subjectDef.slug },
+      update: { name: subjectDef.name, order: subjectDef.order, i18n: kkBag(KK_SUBJECTS[subjectDef.slug]) },
       create: { name: subjectDef.name, slug: subjectDef.slug, order: subjectDef.order, i18n: kkBag(KK_SUBJECTS[subjectDef.slug]) },
     });
     console.log(`\n=== ${subjectDef.name} ===`);
