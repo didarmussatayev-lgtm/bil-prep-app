@@ -38,7 +38,7 @@ import { RUS_BOOK_1, RUS_PAPERS } from "./data/rus";
 import { TODAY_BOOK_1, TODAY_PAPERS } from "./data/today";
 import { SCI_PAPERS } from "./data/nis/papers";
 import { KAZ_BOOK_1, KAZ_PAPERS } from "./data/kaz";
-import { NIS_MATH_BOOK_1 } from "./data/nismath";
+import { NIS_MATH_BOOK_1, KH_BOOK_1, KH_BOOK_2 } from "./data/nismath";
 
 const prisma = new PrismaClient();
 
@@ -46,7 +46,7 @@ const ALL_SUBJECTS = [
   { name: "Математика", slug: "math", order: 0, sections: [SECTION_1, SECTION_2, SECTION_3, M2_SECTION_1, M2_SECTION_2, M2_SECTION_3, M3_SECTION_1, M3_SECTION_2, M4_SECTION_1, M4_SECTION_2] },
   { name: "Логика", slug: "logic", order: 1, sections: [LOGIC_SECTION_1, LOGIC_SECTION_2, LOGIC_SECTION_3] },
   { name: "5 класс", slug: "grade5", order: 2, sections: [G5B1_CHAPTER_1, G5B1_CHAPTER_2, G5B1_CHAPTER_3, G5_CHAPTER_4, G5_CHAPTER_5, G5_CHAPTER_6] },
-  { name: "Математика (НИШ)", slug: "nis-math", order: 8, sections: [NIS_MATH_BOOK_1] },
+  { name: "Математика (НИШ)", slug: "nis-math", order: 8, sections: [NIS_MATH_BOOK_1, KH_BOOK_1, KH_BOOK_2] },
   { name: "Естествознание", slug: "nis-science", order: 3, sections: [NIS_BOOK_1, NIS_BOOK_2, NIS_BOOK_3] },
   { name: "Английский язык", slug: "nis-english", order: 4, sections: [ENG_BOOK_1, ENG_BOOK_2] },
   { name: "Русский язык", slug: "nis-russian", order: 5, sections: [RUS_BOOK_1] },
@@ -134,14 +134,15 @@ const kkBag = (fields: Record<string, unknown> | undefined) =>
 
 const json = (v: unknown) => (v === undefined ? Prisma.JsonNull : (v as Prisma.InputJsonValue));
 
-async function seedTopic(sectionId: string, sectionSlug: string, t: SeedTopic, order: number, report: string[]) {
+async function seedTopic(sectionId: string, sectionSlug: string, t: SeedTopic, order: number, report: string[], hideNew = false) {
   const slug = `${sectionSlug}.${t.code}`;
   const kk = KK_TOPICS[slug];
   const topicI18n = kkBag(kk && { title: `${t.code} ${kk.title}`, ...(kk.explanation ? { explanation: kk.explanation } : {}) });
   const topic = await prisma.topic.upsert({
     where: { slug },
     update: { title: `${t.code} ${t.title}`, order, explanationContent: t.explanation, i18n: topicI18n },
-    create: { slug, sectionId, title: `${t.code} ${t.title}`, order, explanationContent: t.explanation, i18n: topicI18n },
+    // hideNew: новая тема создаётся скрытой (включают в админке после просмотра); повторный seed флаг не трогает
+    create: { slug, sectionId, title: `${t.code} ${t.title}`, order, explanationContent: t.explanation, i18n: topicI18n, ...(hideNew ? { hidden: true } : {}) },
   });
 
   const all = [
@@ -240,7 +241,7 @@ async function main() {
         create: { slug: s.slug, subjectId: subject.id, title: s.title, order: s.order, level: (s as { level?: number }).level ?? 1, i18n: kkBag(KK_SECTIONS[s.slug]) },
       });
       console.log(`${s.title}:`);
-      for (const [i, t] of s.topics.entries()) pending.push(...(await seedTopic(section.id, s.slug, t, i + 1, review)));
+      for (const [i, t] of s.topics.entries()) pending.push(...(await seedTopic(section.id, s.slug, t, i + 1, review, (s as { hideNew?: boolean }).hideNew)));
     }
   }
 

@@ -46,3 +46,5 @@ export const NIS_MATH_BOOK_1 = {
 };
 
 export const NIS_MATH_KK_TOPICS: Record<string, KkTopic> = { "nm-1.1.1": toKk(t11) };
+export { KH_BOOK_1 } from "./kh-1";
+export { KH_BOOK_2 } from "./kh-2";
