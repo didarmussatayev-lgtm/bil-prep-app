@@ -5,6 +5,7 @@ import { getT } from "@/lib/i18n/server";
 import { requireUser } from "@/lib/auth/guards";
 import { GamiSummary } from "@/components/student/GamiSummary";
 import { AccessBanner } from "@/components/payments/AccessBanner";
+import { ParentDataBanner } from "@/components/parents/ParentDataBanner";
 import { ContinueCard } from "@/components/student/ContinueCard";
 import { paywallEnabled } from "@/lib/payments/config";
 import { WeakPlaces } from "@/components/student/WeakPlaces";
@@ -26,6 +27,7 @@ export default async function HomePage() {
     <main className={ui.container}>
       <h1 className={ui.h1}>{t("Ваш прогресс")}</h1>
 
+      {user.role === "student" && <ParentDataBanner userId={user.id} />}
       {user.role === "student" && <AccessBanner userId={user.id} />}
       {user.role === "student" && <ContinueCard userId={user.id} />}
 
@@ -53,7 +55,12 @@ export default async function HomePage() {
         {hasGrade5 && <Link href="/bil/grade5" className={ui.btnLarge}>{grade5?.name}</Link>}
         {hasNis && <Link href="/nis" className={ui.btnLarge}>{t("Подготовка в НИШ")}</Link>}
       </div>
-      {user.role === "student" && paywallEnabled() && <p className={ui.muted}><Link href="/account/subscription">{t("Доступ и оплата")}</Link></p>}
+      {user.role === "student" && (
+        <p className={ui.muted}>
+          <Link href="/account/profile">{t("Данные для родителей")}</Link>
+          {paywallEnabled() && <> · <Link href="/account/subscription">{t("Доступ и оплата")}</Link></>}
+        </p>
+      )}
     </main>
   );
 }

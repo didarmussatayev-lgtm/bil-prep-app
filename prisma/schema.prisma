@@ -42,6 +42,16 @@ model User {
   // До какой даты оплачена подписка; null — не оплачивал
   accessUntil    DateTime? @map("access_until")
 
+  // Данные для отчётов родителям (дашборд «Родители» в админке). Обязательны при регистрации и создании ученика;
+  // у старых учеников заполняются в админке или самим учеником («Данные для родителей»).
+  parentName     String?         @map("parent_name")
+  childName      String?         @map("child_name")
+  contactChannel ContactChannel? @map("contact_channel")
+  contactPhone   String?         @map("contact_phone") // только цифры, 11 знаков: 7XXXXXXXXXX
+  tariff         String? // «Офлайн», «Онлайн», «Самостоятельно», «Бесплатно»; пусто — берётся тариф последней оплаты
+  // Когда ученик последний раз открывал «Уведомления» — всё, что опубликовано позже, считается непрочитанным
+  noticesSeenAt  DateTime?       @map("notices_seen_at")
+
   payments     Payment[]
   bookAccess   UserBookAccess[]
   notes        StudentNote[]
@@ -459,4 +469,23 @@ model Payment {
   @@index([userId, createdAt])
   @@index([status, createdAt])
   @@map("payments")
+}
+
+enum ContactChannel {
+  whatsapp
+  telegram
+}
+
+// Уведомления ученикам «что нового на сайте» (пишет админ). Показываются колокольчиком в личном кабинете.
+model Notice {
+  id        String   @id @default(cuid())
+  title     String
+  body      String   @db.Text
+  titleKk   String?  @map("title_kk")
+  bodyKk    String?  @map("body_kk") @db.Text
+  link      String? // внутренняя ссылка вида /bil/nis-kazakh/learn
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@map("notices")
 }

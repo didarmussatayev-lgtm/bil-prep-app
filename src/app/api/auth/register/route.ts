@@ -7,13 +7,14 @@ import { checkLoginRate, registerLoginFailure } from "@/lib/auth/rate-limit";
 import { createSession } from "@/lib/auth/session";
 import { paywallEnabled } from "@/lib/payments/config";
 import { claimTransfer, startTransfer } from "@/lib/payments/service";
+import { PARENT_FIELDS_ERROR, parentFieldsSchema } from "@/lib/parents";
 
 const RESERVED = new Set(["admin", "administrator", "student", "студент", "root", "demo"]);
 const schema = z.object({
   login: z.string().trim().min(3).max(32).regex(/^[\w.-]+$/).transform((v) => v.toLowerCase()),
   password: z.string().min(8).max(200),
   planId: z.string().max(40).optional(), // с тарифом: сразу создаём заявку «Я оплатил(а)» (перевод на Kaspi)
-});
+}).merge(parentFieldsSchema); // имя родителя, имя ученика, WhatsApp/Telegram — обязательны (отчёты родителям)
 
 // POST /api/auth/register — ученик сам создаёт аккаунт. Доступно только при включённой оплате:
 // новый аккаунт не получает доступа к урокам, пока не оплатит тариф (freeAccess=false).
@@ -32,9 +33,10 @@ export async function POST(req: Request) {
 
   const parsed = schema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
-    return NextResponse.json({ error: t("Логин: 3–32 символа (буквы, цифры, . _ -), пароль: от 8 символов") }, { status: 400 });
+    const parentIssue = parsed.error.issues.some((i) => ["parentName", "childName", "contactChannel", "contactPhone"].includes(String(i.path[0])));
+    return NextResponse.json({ error: parentIssue ? t(PARENT_FIELDS_ERROR) : t("Логин: 3–32 символа (буквы, цифры, . _ -), пароль: от 8 символов") }, { status: 400 });
   }
-  const { login, password, planId } = parsed.data;
+  const { login, password, planId, parentName, childName, contactChannel, contactPhone } = parsed.data;
   if (RESERVED.has(login) || (await prisma.user.findUnique({ where: { login }, select: { id: true } }))) {
     return NextResponse.json({ error: t("Такой логин уже занят") }, { status: 409 });
   }
@@ -42,7 +44,7 @@ export async function POST(req: Request) {
 
   let user: { id: string };
   try {
-    user = await prisma.user.create({ data: { login, passwordHash: await hashPassword(password), role: "student", freeAccess: false }, select: { id: true } });
+    user = await prisma.user.create({ data: { login, passwordHash: await hashPassword(password), role: "student", freeAccess: false, parentName, childName, contactChannel, contactPhone }, select: { id: true } });
   } catch {
     return NextResponse.json({ error: t("Такой логин уже занят") }, { status: 409 }); // гонка двух регистраций
   }

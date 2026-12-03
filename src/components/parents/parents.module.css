@@ -1,0 +1,13 @@
+.form { max-width: 460px; }
+.field { display: block; margin-bottom: 14px; }
+.field > span { display: block; margin-bottom: 4px; font-weight: 700; }
+.field input {
+  width: 100%; min-height: 48px; padding: 8px 12px; font-size: 16px; border-radius: 10px;
+  border: 1px solid var(--border-strong); background: var(--surface); color: var(--text);
+}
+.field input[aria-invalid="true"] { border-color: var(--bad, #d33); }
+.banner {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  margin: 0 0 20px; padding: 14px 16px; border: 2px solid var(--warn, #f5a623); border-radius: 16px; background: var(--warn-soft, #fff6e5);
+}
+.banner p { margin: 0; font-weight: 700; }
