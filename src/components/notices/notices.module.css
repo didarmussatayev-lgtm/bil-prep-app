@@ -13,3 +13,5 @@
 .itemBody { margin: 8px 0 0; white-space: pre-line; line-height: 1.5; }
 .newTag { display: inline-block; margin-right: 8px; padding: 1px 8px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 0.72rem; font-weight: 800; vertical-align: 2px; }
 .itemLink { display: inline-block; margin-top: 10px; font-weight: 800; }
+.itemPersonal { border-left: 4px solid var(--blue); }
+.personalTag { display: inline-block; margin-right: 8px; padding: 1px 8px; border-radius: 999px; background: var(--blue-soft); color: var(--blue-shade); font-size: 0.72rem; font-weight: 800; vertical-align: 2px; }

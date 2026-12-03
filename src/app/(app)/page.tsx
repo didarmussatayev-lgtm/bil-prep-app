@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { prisma } from "@/lib/prisma";
 import { ProgressBar } from "@/components/student/ProgressBar";
 import ui from "@/components/student/ui.module.css";
 import { getT } from "@/lib/i18n/server";
@@ -23,6 +24,8 @@ export default async function HomePage() {
   const nisSubjects = (await listSubjects()).filter((s) => NIS_SUBJECTS.includes(s.slug));
   const hasNis = (await Promise.all(nisSubjects.map(async (s) => (await getCourseTree(s.id, user.id)).length > 0))).some(Boolean);
 
+  const openHelp = user.role === "student" ? await prisma.helpRequest.count({ where: { userId: user.id, status: "open" } }) : 0;
+
   return (
     <main className={ui.container}>
       <h1 className={ui.h1}>{t("Ваш прогресс")}</h1>
@@ -30,6 +33,12 @@ export default async function HomePage() {
       {user.role === "student" && <ParentDataBanner userId={user.id} />}
       {user.role === "student" && <AccessBanner userId={user.id} />}
       {user.role === "student" && <ContinueCard userId={user.id} />}
+      {openHelp > 0 && (
+        <p className={ui.callout}>
+          🙋 {t("Задачи на разбор: {n}. Вернитесь к ним сами или обсудите с преподавателем на занятии.", { n: openHelp })}{" "}
+          <Link href="/account/help">{t("Мои задачи на разбор")} →</Link>
+        </p>
+      )}
 
       {p.topics === 0 ? (
         <p className={ui.callout}>{t("Учебные материалы пока не добавлены. Загляните позже.")}</p>
@@ -57,7 +66,7 @@ export default async function HomePage() {
       </div>
       {user.role === "student" && (
         <p className={ui.muted}>
-          <Link href="/account/profile">{t("Данные для родителей")}</Link>
+          <Link href="/account/help">{t("Мои задачи на разбор")}</Link> · <Link href="/account/profile">{t("Данные для родителей")}</Link>
           {paywallEnabled() && <> · <Link href="/account/subscription">{t("Доступ и оплата")}</Link></>}
         </p>
       )}

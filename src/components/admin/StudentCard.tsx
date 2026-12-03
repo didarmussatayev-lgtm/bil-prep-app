@@ -23,7 +23,7 @@ type Detail = {
 };
 
 const TABS = [
-    ["progress", "Прогресс"], ["weak", "Слабые места"], ["activity", "Активность"], ["achievements", "Достижения"], ["logins", "Входы"], ["tests", "Тесты"], ["mistakes", "Ошибки"], ["help", "Не смог решить"], ["notes", "Заметки"], ["access", "Доступ"],
+    ["progress", "Прогресс"], ["weak", "Слабые места"], ["activity", "Активность"], ["achievements", "Достижения"], ["logins", "Входы"], ["tests", "Тесты"], ["mistakes", "Ошибки"], ["help", "Не смог решить"], ["messages", "Сообщения"], ["notes", "Заметки"], ["access", "Доступ"],
 ] as const;
 const SCOPE: Record<string, string> = { topic: "Тест по теме", section: "Тест по разделу", full: "Сборный тест" };
 
@@ -77,6 +77,7 @@ export function StudentCard({ id, initialTab }: { id: string; initialTab: string
       {tab === "tests" && <TestsTab d={d} />}
       {tab === "mistakes" && <MistakesTab d={d} />}
       {tab === "help" && <HelpTab d={d} reload={load} />}
+      {tab === "messages" && <MessagesTab id={id} login={d.user.login} />}
       {tab === "notes" && <NotesTab id={id} />}
       {tab === "access" && (
         <>
@@ -249,6 +250,66 @@ function WeakTab({ id }: { id: string }) {
     <>
       <p className="muted" style={{ marginTop: 0 }}>Темы, где верных ответов меньше 60% (тесты и закрепление вместе).</p>
       <WeakList rows={rows} perStudent />
+    </>
+  );
+}
+
+type Message = { id: string; body: string; link: string | null; createdAt: string; read: boolean };
+function MessagesTab({ id, login }: { id: string; login: string }) {
+  const [items, setItems] = useState<Message[] | null>(null);
+  const [text, setText] = useState("");
+  const [link, setLink] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [info, setInfo] = useState("");
+  const [del, setDel] = useState<Message | null>(null);
+  const [err, setErr] = useState("");
+  const load = useCallback(() => call(`/api/admin/students/${id}/messages`).then(setItems).catch((e) => setErr(e.message)), [id]);
+  useEffect(() => { void load(); }, [load]);
+
+  async function send(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true); setErr(""); setInfo("");
+    try {
+      await call(`/api/admin/students/${id}/messages`, "POST", { text, link });
+      setText(""); setLink("");
+      setInfo(`Отправлено. ${login} увидит сообщение в личном кабинете — в шапке загорится колокольчик.`);
+      await load();
+    } catch (e2) { setErr((e2 as Error).message); }
+    setBusy(false);
+  }
+
+  return (
+    <>
+      <p className="muted" style={{ marginTop: 0 }}>Личное сообщение ученику на платформе: оно появится у него в «Уведомлениях» (колокольчик в шапке) с пометкой «Лично вам». Ответить ученик может в WhatsApp поддержки.</p>
+      <form onSubmit={send}>
+        <label htmlFor="msg-text">Сообщение для {login}</label>
+        <textarea id="msg-text" value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} rows={4} required placeholder="Например: разобрали твои задачи по дробям — посмотри решение 1.3 №5 и попробуй ещё раз." />
+        <label htmlFor="msg-link">Ссылка на страницу сайта (необязательно)</label>
+        <input id="msg-link" value={link} onChange={(e) => setLink(e.target.value)} maxLength={300} placeholder="/bil/nis-math/practice" style={{ width: "100%" }} />
+        <div className="row" style={{ marginTop: 8 }}>
+          <button className="primary" type="submit" disabled={busy || !text.trim()}>{busy ? "Отправляем…" : "Отправить"}</button>
+        </div>
+      </form>
+      {err && <p className="err" role="alert">{err}</p>}
+      {info && <p className="ok" role="status">{info}</p>}
+      {items?.length === 0 && <p className="card muted">Сообщений этому ученику ещё не было.</p>}
+      <div className="stack" style={{ marginTop: 12 }}>
+        {items?.map((m) => (
+          <div key={m.id} className="card">
+            <div className="meta">
+              <span>{fmtDateTime(m.createdAt)}</span>
+              <span className={m.read ? "ok" : ""}>{m.read ? "✓ прочитано" : "не прочитано"}</span>
+              {m.link && <span>{m.link}</span>}
+            </div>
+            <div style={{ whiteSpace: "pre-wrap", margin: "4px 0 8px" }}>{m.body}</div>
+            <button className="sm danger" onClick={() => setDel(m)}>Удалить</button>
+          </div>
+        ))}
+      </div>
+      {del && (
+        <ConfirmDialog title="Удалить сообщение?" text="Оно пропадёт у ученика из уведомлений." confirmLabel="Удалить" onCancel={() => setDel(null)}
+          onConfirm={() => { const m = del; setDel(null); void call(`/api/admin/students/${id}/messages/${m.id}`, "DELETE").then(load).catch((e) => setErr(e.message)); }} />
+      )}
     </>
   );
 }
