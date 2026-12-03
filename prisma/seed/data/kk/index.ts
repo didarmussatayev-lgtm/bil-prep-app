@@ -95,6 +95,17 @@ import kz5_2_14 from "./kz5-2/2.14";
 import kz5_2_15 from "./kz5-2/2.15";
 import kz5_2_16 from "./kz5-2/2.16";
 import kz5_2_17 from "./kz5-2/2.17";
+import rub2_1 from "./rub2/2.1";
+import rub2_2 from "./rub2/2.2";
+import rub2_3 from "./rub2/2.3";
+import rub2_4 from "./rub2/2.4";
+import rub2_5 from "./rub2/2.5";
+import rub2_6 from "./rub2/2.6";
+import rub2_7 from "./rub2/2.7";
+import rub2_8 from "./rub2/2.8";
+import rub2_9 from "./rub2/2.9";
+import rub2_10 from "./rub2/2.10";
+import rub2_11 from "./rub2/2.11";
 import nis2_1 from "./nis-2/2.1";
 import nis2_2 from "./nis-2/2.2";
 import nis2_3 from "./nis-2/2.3";
@@ -282,6 +293,7 @@ export const KK_SECTIONS: Record<string, { title: string }> = {
   "kh-1": { title: "Сандық сипаттамалар 1" },
   "kz5-1": { title: "Қазақ тілі 5-сынып. 1-кітап" },
   "kz5-2": { title: "Қазақ тілі 5-сынып. 2-кітап" },
+  "rub2": { title: "Орыс тілі. 2-кітап" },
   "kh-2": { title: "Сандық сипаттамалар 2" },
   "math2-1": { title: "Математика 2. I бөлім. Бүтін сандар" },
   "math2-2": { title: "Математика 2. II бөлім. Рационал сандар" },
@@ -363,6 +375,17 @@ export const KK_TOPICS: Record<string, KkTopic> = {
   "kz5-2.2.15": kz5_2_15,
   "kz5-2.2.16": kz5_2_16,
   "kz5-2.2.17": kz5_2_17,
+  "rub2.2.1": rub2_1,
+  "rub2.2.2": rub2_2,
+  "rub2.2.3": rub2_3,
+  "rub2.2.4": rub2_4,
+  "rub2.2.5": rub2_5,
+  "rub2.2.6": rub2_6,
+  "rub2.2.7": rub2_7,
+  "rub2.2.8": rub2_8,
+  "rub2.2.9": rub2_9,
+  "rub2.2.10": rub2_10,
+  "rub2.2.11": rub2_11,
   "kh-1.1.1": kh1_1,
   "kh-1.1.2": kh1_2,
   "kh-1.1.3": kh1_3,

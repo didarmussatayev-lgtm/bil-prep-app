@@ -46,7 +46,7 @@ jobs:
               prisma/seed/data/grade5/*|prisma/seed/data/kk/grade5*) add grade5;;
               prisma/seed/data/nis/*|prisma/seed/data/kk/nis-*) add nis-science;;
               prisma/seed/data/eng/*) add nis-english;;
-              prisma/seed/data/rus/*) add nis-russian;;
+              prisma/seed/data/rus/*|prisma/seed/data/kk/rub2/*) add nis-russian;;
               prisma/seed/data/kaz/*|prisma/seed/data/kk/kz5-*) add nis-kazakh;;
               prisma/seed/data/today/*) add nis-today;;
               prisma/seed/data/nismath/*|prisma/seed/data/kk/kh-*) add nis-math;;

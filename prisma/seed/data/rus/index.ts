@@ -85,3 +85,5 @@ const TEST_PAPERS: EngPaper[] = RU_TESTS.map((p) => ({
 }));
 
 export const RUS_PAPERS = [V01, V02, V03, V04, V05, V06, V07, V08, V09, V10, ...HL_PAPERS, ...TEST_PAPERS];
+
+export { RUS_BOOK_2 } from "./b2";

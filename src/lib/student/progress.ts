@@ -29,7 +29,7 @@ export const SUBJECT_LEVELS: Record<string, { level: number; title: string }[]> 
   ],
   "nis-science": [1, 2, 3].map((level) => ({ level, title: `Естествознание ${level}` })),
   "nis-english": [{ level: 1, title: "Базовый курс (Book 1)" }, { level: 2, title: "Экзамен НИШ" }],
-  "nis-russian": [{ level: 1, title: "Экзамен НИШ" }],
+  "nis-russian": [{ level: 1, title: "Экзамен НИШ" }, { level: 2, title: "Русский язык. Книга 2" }],
   "nis-kazakh": [
     { level: 1, title: "Экзамен НИШ" },
     { level: 2, title: "Казахский язык 5 класс. Книга 1" },
