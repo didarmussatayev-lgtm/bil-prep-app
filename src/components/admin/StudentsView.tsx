@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BookPicker, useBooks } from "./books";
-import { ago, call, Pct } from "./common";
+import { ago, call, ConfirmDialog, Pct } from "./common";
 import { ParentFieldsInputs, emptyParentDraft, parentDraftReady } from "@/components/parents/ParentFieldsInputs";
 import { TARIFFS } from "@/lib/parents";
 
@@ -26,6 +26,7 @@ export function StudentsView({ initial }: { initial: { activity: string; progres
   const [picked, setPicked] = useState<string[]>([]);
   const [bulkBook, setBulkBook] = useState("");
   const [info, setInfo] = useState("");
+  const [confirmDel, setConfirmDel] = useState(false);
   // создание
   const [login, setLogin] = useState("");
   const [newBooks, setNewBooks] = useState<string[] | null>(null); // null = все книги
@@ -74,6 +75,17 @@ export function StudentsView({ initial }: { initial: { activity: string; progres
       await load();
     } catch (err) { setError((err as Error).message); }
   }
+
+  async function removePicked() {
+    setConfirmDel(false);
+    try {
+      const r = await call("/api/admin/students/delete-bulk", "POST", { studentIds: picked });
+      setInfo(`Удалено: ${r.deleted}${r.skipped ? `. Не удалены (демо-аккаунт): ${r.skipped}` : ""}`);
+      setPicked([]);
+      await load();
+    } catch (err) { setError((err as Error).message); }
+  }
+  const pickedLogins = picked.map((id) => items.find((s) => s.id === id)?.login).filter(Boolean) as string[];
 
   return (
     <>
@@ -193,8 +205,17 @@ export function StudentsView({ initial }: { initial: { activity: string; progres
             <button disabled={!bulkBook} onClick={() => bulk("add")}>Добавить книгу</button>
             <button disabled={!bulkBook} onClick={() => bulk("only")}>Только эта книга</button>
             <button onClick={() => setPicked([])}>Снять выбор</button>
+            <button className="danger" onClick={() => setConfirmDel(true)}>Удалить выбранных</button>
           </div>
         </div>
+      )}
+      {confirmDel && (
+        <ConfirmDialog
+          title={`Удалить учеников: ${picked.length}?`}
+          text={`${pickedLogins.length ? pickedLogins.slice(0, 10).join(", ") + (picked.length > 10 ? ` и ещё ${picked.length - 10}` : "") + ". " : ""}Вместе с ними удалятся прогресс, результаты тестов, заявки и история оплат. Это нельзя отменить.`}
+          confirmLabel="Удалить навсегда"
+          onCancel={() => setConfirmDel(false)}
+          onConfirm={() => void removePicked()} />
       )}
     </>
   );
