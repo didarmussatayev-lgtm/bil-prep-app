@@ -58,27 +58,35 @@ export async function notifyAdmins(html: string, buttons?: TgButton[], bot: "mai
   return { sent, failed, error };
 }
 
-export type HelpNote = { topic: string; number: string | null; question: string; source: "practice" | "test"; note: string | null };
+export type HelpNote = { taskId: string; topic: string; number: string | null; question: string; source: "practice" | "test"; note: string | null };
+type HelpState = { total: number; open: Set<string> };
 
 // Если ученик подряд отмечает несколько задач, шлём одно сообщение, а не по одному на каждую.
 const BATCH_MS = 20_000;
 const pending = new Map<string, { login: string; items: HelpNote[]; timer: ReturnType<typeof setTimeout> }>();
 
-export function queueHelpNotification(userId: string, login: string, item: HelpNote, openTotal: () => Promise<number>) {
+/** state — сколько заявок открыто всего и какие из этих задач ученик ещё не снял (за 20 секунд мог передумать или решить сам). */
+export function queueHelpNotification(userId: string, login: string, item: HelpNote, state: (taskIds: string[]) => Promise<HelpState>) {
   if (!telegramConfigured()) return;
   const cur = pending.get(userId);
-  if (cur) { cur.items.push(item); return; }
+  if (cur) { cur.items = [...cur.items.filter((i) => i.taskId !== item.taskId), item]; return; }
   const entry = { login, items: [item], timer: setTimeout(async () => {
     pending.delete(userId);
-    const total = await openTotal().catch(() => null);
-    const lines = entry.items.slice(0, 5).map((i) =>
-      `• ${esc(i.topic)}${i.number ? `, №${esc(i.number)}` : ""} (${i.source === "test" ? "тест" : "закрепление"})\n  ${esc(i.question.replace(/\{([^{}]*)\}/g, "$1").slice(0, 110))}${i.note ? `\n  💬 ${esc(i.note.slice(0, 160))}` : ""}`,
-    );
+    const st = await state(entry.items.map((i) => i.taskId)).catch(() => null);
+    const isOpen = (i: HelpNote) => !st || st.open.has(i.taskId);
+    const stillOpen = entry.items.filter(isOpen).length;
+    const lines = entry.items.slice(0, 5).map((i) => {
+      const q = i.question.replace(/\{([^{}]*)\}/g, "$1").trim().slice(0, 110);
+      return `• ${esc(i.topic)}${i.number ? `, №${esc(i.number)}` : ""} (${i.source === "test" ? "тест" : "закрепление"})${isOpen(i) ? "" : " — <i>уже снята</i>"}` +
+        `${q ? `\n  ${esc(q)}` : ""}${i.note ? `\n  💬 ${esc(i.note.slice(0, 160))}` : ""}`;
+    });
     const more = entry.items.length > 5 ? `\n… и ещё ${entry.items.length - 5}` : "";
-    const link = process.env.APP_URL ? `\n\n${esc(process.env.APP_URL.replace(/\/$/, ""))}/admin/help` : "";
-    void notifyAdmins(
-      `🙋 <b>${esc(entry.login)}</b> не смог решить (${entry.items.length}):\n${lines.join("\n")}${more}${total !== null ? `\n\nВсего ждут разбора: ${total}` : ""}${link}`,
-    );
+    const head = stillOpen === 0
+      ? `↩️ <b>${esc(entry.login)}</b> — отметка «Не смог решить» уже снята (ученик передумал или решил сам). В «Заявках» её нет, но комментарий может пригодиться:`
+      : `🙋 <b>${esc(entry.login)}</b> не смог решить (${stillOpen}):`;
+    const total = st ? `\n\nВсего ждут разбора (все ученики): ${st.total}` : "";
+    const link = process.env.APP_URL && stillOpen > 0 ? `\n\n${esc(process.env.APP_URL.replace(/\/$/, ""))}/admin/help` : "";
+    void notifyAdmins(`${head}\n${lines.join("\n")}${more}${total}${link}`);
   }, BATCH_MS) };
   pending.set(userId, entry);
 }

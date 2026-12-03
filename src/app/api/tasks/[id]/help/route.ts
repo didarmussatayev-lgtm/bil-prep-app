@@ -17,7 +17,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     // Вопросы пробных вариантов лежат в служебной скрытой теме: их можно отметить только из собственной попытки,
     // где такой вопрос действительно есть. Обычные задачи — как раньше, только из доступных ученику книг.
     const own = body?.source === "test" && typeof body.attemptId === "string"
-      ? await prisma.testAttempt.findFirst({ where: { id: body.attemptId, userId: user.id, scope: "paper" }, select: { questionIds: true } })
+      ? await prisma.testAttempt.findFirst({ where: { id: body.attemptId, userId: user.id, scope: "paper" }, select: { questionIds: true, paperId: true } })
       : null;
     const inPaper = !!own && (own.questionIds as string[]).includes(id);
     const task = await prisma.task.findFirst({
@@ -25,6 +25,13 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       select: { id: true, number: true, question: true, topic: { select: { title: true } } },
     });
     if (!task) return NextResponse.json({ error: (await getT())("Задача не найдена") }, { status: 404 });
+
+    // Вопрос пробного варианта: в уведомлении — предмет и название варианта, а не служебная тема
+    let topicLabel = task.topic.title;
+    if (inPaper && own?.paperId) {
+      const paper = await prisma.examPaper.findUnique({ where: { id: own.paperId }, select: { title: true, year: true, subject: { select: { name: true } } } });
+      if (paper) topicLabel = `${paper.subject.name} · пробный вариант «${paper.title}»${paper.year ? ` (${paper.year})` : ""}`;
+    }
 
     const note = typeof body?.note === "string" ? body.note.trim().slice(0, 1000) : "";
 
@@ -53,8 +60,14 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       queueHelpNotification(
         user.id,
         user.login,
-        { topic: task.topic.title, number: task.number, question: task.question, source, note: note || null },
-        () => prisma.helpRequest.count({ where: { status: "open" } }),
+        { taskId: task.id, topic: topicLabel, number: task.number, question: task.question, source, note: note || null },
+        async (taskIds) => {
+          const [total, mine] = await Promise.all([
+            prisma.helpRequest.count({ where: { status: "open" } }),
+            prisma.helpRequest.findMany({ where: { userId: user.id, taskId: { in: taskIds }, status: "open" }, select: { taskId: true } }),
+          ]);
+          return { total, open: new Set(mine.map((m) => m.taskId)) };
+        },
       );
     }
     return NextResponse.json({ ok: true });

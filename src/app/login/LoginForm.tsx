@@ -6,7 +6,8 @@ import Link from "next/link";
 import styles from "./login.module.css";
 import { useT } from "@/lib/i18n/client";
 import { LangSwitch } from "@/components/auth/LangSwitch";
-import { DEMO_LOGIN, DEMO_PASSWORD, EXAMS, SITE_INFO } from "@/lib/site-info";
+import { DEMO_LOGIN, DEMO_PASSWORD, EXAMS, SITE_INFO, SUPPORT_WHATSAPP } from "@/lib/site-info";
+import { SupportButton } from "@/components/support/SupportButton";
 
 export function LoginForm({ notice, stats, selfPrice, canRegister }: { notice?: string; stats?: { topics: number; tasks: number } | null; selfPrice?: number | null; canRegister?: boolean }) {
   const t = useT();
@@ -149,8 +150,13 @@ export function LoginForm({ notice, stats, selfPrice, canRegister }: { notice?: 
             <a className={styles.buttonLink} href={`tel:${SITE_INFO.phone}`}>{t("Позвонить")}</a>
             <a className={styles.buttonGhostLink} href={`https://wa.me/${SITE_INFO.phone.replace("+", "")}`} target="_blank" rel="noopener noreferrer">{t("Написать в WhatsApp")}</a>
           </div>
+          <p className={styles.lead} style={{ marginTop: 12 }}>
+            {t("Техподдержка (вход, оплата, ошибки на сайте) — WhatsApp")}{" "}
+            <a href={`https://wa.me/${SUPPORT_WHATSAPP.phone}`} target="_blank" rel="noopener noreferrer">{SUPPORT_WHATSAPP.phoneView}</a>
+          </p>
         </section>
       </div>
+      <SupportButton />
     </main>
   );
 }

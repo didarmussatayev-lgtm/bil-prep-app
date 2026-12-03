@@ -1,0 +1,15 @@
+.bell { position: relative; }
+.dot {
+  position: absolute; top: 2px; right: 0; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+  background: #ff4b4b; color: #fff; font-size: 0.7rem; font-weight: 800; line-height: 18px; text-align: center;
+  box-shadow: 0 0 0 2px var(--surface, #fff);
+}
+.list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.item { padding: 16px 18px; border: 2px solid var(--border); border-radius: 16px; background: var(--surface); }
+.itemNew { border-color: var(--accent); background: var(--accent-soft); }
+.itemHead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.itemTitle { margin: 0; font-size: 1.05rem; font-weight: 800; }
+.itemDate { color: var(--muted); font-size: 0.85rem; white-space: nowrap; }
+.itemBody { margin: 8px 0 0; white-space: pre-line; line-height: 1.5; }
+.newTag { display: inline-block; margin-right: 8px; padding: 1px 8px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 0.72rem; font-weight: 800; vertical-align: 2px; }
+.itemLink { display: inline-block; margin-top: 10px; font-weight: 800; }

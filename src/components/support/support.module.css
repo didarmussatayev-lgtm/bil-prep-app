@@ -1,0 +1,20 @@
+/* Плавающая кнопка «Поддержка» (WhatsApp). На страницах с нижней панелью номеров поднимается над ней. */
+.fab {
+  position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 40;
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 48px; padding: 0 16px 0 12px; border-radius: 999px;
+  background: #25d366; color: #fff; font-weight: 800; font-size: 0.95rem; text-decoration: none;
+  box-shadow: 0 4px 0 #1da851, 0 8px 20px rgba(0, 0, 0, 0.18);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.fab:hover { color: #fff; transform: translateY(-1px); }
+.fab:active { transform: translateY(3px); box-shadow: 0 1px 0 #1da851, 0 4px 10px rgba(0, 0, 0, 0.18); }
+.fab:focus-visible { outline: 3px solid var(--accent, #58cc02); outline-offset: 3px; }
+.fab svg { flex: 0 0 auto; }
+.raised { bottom: calc(92px + env(safe-area-inset-bottom)); }
+/* на узком экране — только значок, чтобы не закрывать контент */
+@media (max-width: 560px) {
+  .fab { padding: 0; width: 52px; height: 52px; justify-content: center; }
+  .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+@media print { .fab { display: none; } }

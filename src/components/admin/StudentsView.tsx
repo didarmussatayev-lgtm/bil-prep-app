@@ -2,7 +2,9 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BookPicker, useBooks } from "./books";
-import { ago, call, Pct } from "./common";
+import { ago, call, ConfirmDialog, Pct } from "./common";
+import { ParentFieldsInputs, emptyParentDraft, parentDraftReady } from "@/components/parents/ParentFieldsInputs";
+import { TARIFFS } from "@/lib/parents";
 
 type Student = {
   id: string; login: string; online: boolean; lastActiveAt: string | null; progressPct: number;
@@ -24,9 +26,12 @@ export function StudentsView({ initial }: { initial: { activity: string; progres
   const [picked, setPicked] = useState<string[]>([]);
   const [bulkBook, setBulkBook] = useState("");
   const [info, setInfo] = useState("");
+  const [confirmDel, setConfirmDel] = useState(false);
   // создание
   const [login, setLogin] = useState("");
   const [newBooks, setNewBooks] = useState<string[] | null>(null); // null = все книги
+  const [parent, setParent] = useState(emptyParentDraft);
+  const [tariff, setTariff] = useState("");
   const [creds, setCreds] = useState<Creds | null>(null);
   const bookTitle = (k: string) => books.find((b) => b.key === k)?.title ?? k;
 
@@ -55,9 +60,9 @@ export function StudentsView({ initial }: { initial: { activity: string; progres
     e.preventDefault();
     setError("");
     try {
-      const c = await call("/api/admin/students", "POST", { login, books: newBooks });
+      const c = await call("/api/admin/students", "POST", { login, books: newBooks, tariff, ...parent });
       setCreds({ login: c.login, password: c.password });
-      setLogin(""); setNewBooks(null);
+      setLogin(""); setNewBooks(null); setParent(emptyParentDraft()); setTariff("");
       await load();
     } catch (err) { setError((err as Error).message); }
   }
@@ -70,6 +75,17 @@ export function StudentsView({ initial }: { initial: { activity: string; progres
       await load();
     } catch (err) { setError((err as Error).message); }
   }
+
+  async function removePicked() {
+    setConfirmDel(false);
+    try {
+      const r = await call("/api/admin/students/delete-bulk", "POST", { studentIds: picked });
+      setInfo(`Удалено: ${r.deleted}${r.skipped ? `. Не удалены (демо-аккаунт): ${r.skipped}` : ""}`);
+      setPicked([]);
+      await load();
+    } catch (err) { setError((err as Error).message); }
+  }
+  const pickedLogins = picked.map((id) => items.find((s) => s.id === id)?.login).filter(Boolean) as string[];
 
   return (
     <>
@@ -94,9 +110,15 @@ export function StudentsView({ initial }: { initial: { activity: string; progres
         <form onSubmit={create}>
           <label htmlFor="newlogin">Логин (3–32 символа: буквы, цифры, . _ -)</label>
           <input id="newlogin" value={login} onChange={(e) => setLogin(e.target.value)} required style={{ width: "100%" }} autoCapitalize="none" />
+          <ParentFieldsInputs value={parent} onChange={setParent} fieldClass="fld" idPrefix="new" />
+          <label htmlFor="newtariff">Тариф</label>
+          <select id="newtariff" value={tariff} onChange={(e) => setTariff(e.target.value)} required style={{ width: "100%" }}>
+            <option value="">Выберите…</option>
+            {TARIFFS.map((x) => <option key={x} value={x}>{x}</option>)}
+          </select>
           <label>Какие книги открыть</label>
           <BookPicker books={books} value={chosen} onChange={setNewBooks} />
-          <button className="primary" type="submit" style={{ width: "100%" }}>Создать</button>
+          <button className="primary" type="submit" style={{ width: "100%" }} disabled={login.trim().length < 3 || !tariff || !parentDraftReady(parent)}>Создать</button>
         </form>
       </details>
 
@@ -183,8 +205,17 @@ export function StudentsView({ initial }: { initial: { activity: string; progres
             <button disabled={!bulkBook} onClick={() => bulk("add")}>Добавить книгу</button>
             <button disabled={!bulkBook} onClick={() => bulk("only")}>Только эта книга</button>
             <button onClick={() => setPicked([])}>Снять выбор</button>
+            <button className="danger" onClick={() => setConfirmDel(true)}>Удалить выбранных</button>
           </div>
         </div>
+      )}
+      {confirmDel && (
+        <ConfirmDialog
+          title={`Удалить учеников: ${picked.length}?`}
+          text={`${pickedLogins.length ? pickedLogins.slice(0, 10).join(", ") + (picked.length > 10 ? ` и ещё ${picked.length - 10}` : "") + ". " : ""}Вместе с ними удалятся прогресс, результаты тестов, заявки и история оплат. Это нельзя отменить.`}
+          confirmLabel="Удалить навсегда"
+          onCancel={() => setConfirmDel(false)}
+          onConfirm={() => void removePicked()} />
       )}
     </>
   );

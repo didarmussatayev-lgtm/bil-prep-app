@@ -134,3 +134,16 @@
 
 .adm a.pdf{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);text-decoration:none;font-size:15px}
 .adm .bar.stacked{display:flex}.adm .bar.stacked i{flex:none}.adm .bar.stacked i.soft{background:color-mix(in srgb,var(--accent) 35%,var(--line))}
+/* поля «родитель / ученик / контакт» (ParentFieldsInputs) */
+.adm .fld > span{display:block;margin-bottom:2px}
+.adm .fld input{width:100%;font-size:16px;color:var(--ink)}
+.adm fieldset label{display:inline-flex;color:var(--ink);font-size:15px}
+.adm fieldset legend{color:var(--muted);font-size:13px;font-weight:400}
+/* дашборд «Родители» */
+.adm .ptable{width:100%;border-collapse:collapse;font-size:14px}
+.adm .ptable th,.adm .ptable td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.adm .ptable th{color:var(--muted);font-weight:600;white-space:nowrap}
+.adm .ptable tr.miss td{background:rgba(255,170,0,.08)}
+.adm .pwrap{overflow-x:auto;border:2px solid var(--line);border-radius:14px;background:var(--card)}
+.adm .pcards{display:none}
+@media (max-width:760px){.adm .pwrap{display:none}.adm .pcards{display:grid;gap:10px}}

@@ -6,6 +6,7 @@ import { hashPassword } from "@/lib/auth/password";
 import { isInactive, loadStudents } from "@/lib/admin-students";
 import { paywallEnabled } from "@/lib/payments/config";
 import { bookKey, parseBookKeys, setStudentAccess } from "@/lib/student/access";
+import { PARENT_FIELDS_ERROR, TARIFFS, parentFieldsSchema } from "@/lib/parents";
 
 // GET /api/admin/students?q=&book=&activity=all|inactive|never|online&progress=all|low|mid|high&sort=new|name|progress|activity&page=1
 // Поиск, фильтры, сортировка и пагинация — на сервере (учеников 100+).
@@ -50,18 +51,24 @@ export async function GET(req: Request) {
 // Логины хранятся в нижнем регистре (см. step3-auth-README, п. 4) — приводим при создании.
 const createSchema = z.object({
   login: z.string().trim().min(3).max(32).regex(/^[\w.-]+$/).transform((v) => v.toLowerCase()),
-});
+  tariff: z.enum(TARIFFS),
+}).merge(parentFieldsSchema); // данные для отчётов родителям обязательны
 
 export async function POST(req: Request) {
   const g = await requireAdmin(); if (g.error) return g.error;
   const raw = await req.json().catch(() => null);
   const parsed = createSchema.safeParse(raw);
-  if (!parsed.success) return NextResponse.json({ error: "Логин: 3–32 символа, буквы/цифры/._-" }, { status: 400 });
+  if (!parsed.success) {
+    const f = String(parsed.error.issues[0]?.path[0] ?? "");
+    const msg = f === "login" ? "Логин: 3–32 символа, буквы/цифры/._-" : f === "tariff" ? "Выберите тариф" : PARENT_FIELDS_ERROR;
+    return NextResponse.json({ error: msg }, { status: 400 });
+  }
+  const { login: _l, ...extra } = parsed.data;
   if (await prisma.user.findUnique({ where: { login: parsed.data.login } }))
     return NextResponse.json({ error: "Такой логин уже есть" }, { status: 409 });
   const password = generatePassword();
   const user = await prisma.user.create({
-    data: { login: parsed.data.login, passwordHash: await hashPassword(password), role: "student", freeAccess: !paywallEnabled() },
+    data: { login: parsed.data.login, passwordHash: await hashPassword(password), role: "student", freeAccess: !paywallEnabled(), ...extra },
   });
   // books не передан — открыто всё; передан массив — только эти книги
   const books = await parseBookKeys(raw?.books);

@@ -6,6 +6,8 @@ import styles from "../login/login.module.css";
 import pay from "@/components/payments/pay.module.css";
 import { useT } from "@/lib/i18n/client";
 import { LangSwitch } from "@/components/auth/LangSwitch";
+import { ParentFieldsInputs, emptyParentDraft, parentDraftReady } from "@/components/parents/ParentFieldsInputs";
+import { SupportButton } from "@/components/support/SupportButton";
 
 type Plan = { id: string; title: string; months: number; price: number };
 const fmt = (n: number) => n.toLocaleString("ru-RU");
@@ -15,6 +17,7 @@ export function RegisterForm({ plans, phone, phoneView }: { plans: Plan[]; phone
   const [planId, setPlanId] = useState(plans[0]?.id ?? "");
   const [login, setLogin] = useState("");
   const [password, setPassword] = useState("");
+  const [parent, setParent] = useState(emptyParentDraft);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -28,7 +31,7 @@ export function RegisterForm({ plans, phone, phoneView }: { plans: Plan[]; phone
     setError(null);
     setBusy(true);
     try {
-      const res = await fetch("/api/auth/register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ login, password, planId: planId || undefined }) });
+      const res = await fetch("/api/auth/register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ login, password, planId: planId || undefined, ...parent }) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) { setError(data.error ?? t("Не удалось отправить. Попробуйте ещё раз.")); setBusy(false); return; }
       window.location.assign(data.redirectTo ?? "/account/subscription");
@@ -38,7 +41,7 @@ export function RegisterForm({ plans, phone, phoneView }: { plans: Plan[]; phone
     }
   }
 
-  const ready = login.trim().length >= 3 && password.length >= 8 && !!plan;
+  const ready = login.trim().length >= 3 && password.length >= 8 && !!plan && parentDraftReady(parent);
 
   return (
     <main className={styles.page}>
@@ -83,6 +86,10 @@ export function RegisterForm({ plans, phone, phoneView }: { plans: Plan[]; phone
             </label>
             <p className={styles.lead} style={{ marginTop: -6 }}>{t("Логин: латиница и цифры, от 3 символов. Пароль: от 8 символов.")}</p>
 
+            <h2 className={styles.formTitle} style={{ fontSize: "1.1rem", margin: "18px 0 6px" }}>{t("Данные для отчётов родителям")}</h2>
+            <p className={styles.lead} style={{ marginTop: 0 }}>{t("Сюда будем присылать отчёт об успехах ученика за неделю.")}</p>
+            <ParentFieldsInputs value={parent} onChange={setParent} fieldClass={styles.field} idPrefix="reg" />
+
             {error && <p className={styles.error} role="alert">{error}</p>}
             <button className={styles.button} onClick={submit} disabled={busy || !ready}>
               {busy ? t("Отправляем…") : t("Я оплатил(а)")}
@@ -91,6 +98,7 @@ export function RegisterForm({ plans, phone, phoneView }: { plans: Plan[]; phone
           </section>
         </div>
       </div>
+      <SupportButton />
     </main>
   );
 }
