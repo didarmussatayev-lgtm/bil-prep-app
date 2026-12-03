@@ -74,9 +74,13 @@ export function AnswerInput({
       </div>
     );
 
+  // Подписанная кнопка-переключатель: «− минус»; когда ответ отрицательный — подсвечена (aria-pressed).
+  const negative = Object.values(value).some((v) => /^\s*[-−–—]/.test(v ?? ""));
   const minusBtn = numeric && (
-    <button type="button" className={ui.minusBtn} onMouseDown={(e) => e.preventDefault()} onClick={toggleMinus} disabled={disabled} aria-label={t("Поставить или убрать минус")} title={t("Минус")}>
-      −
+    <button type="button" className={ui.minusBtn} onMouseDown={(e) => e.preventDefault()} onClick={toggleMinus} disabled={disabled}
+      aria-pressed={negative} aria-label={t("Поставить или убрать минус")} title={t("Поставить или убрать минус")}>
+      <span className={ui.minusSign} aria-hidden>−</span>
+      <span className={ui.minusText}>{negative ? t("убрать минус") : t("минус")}</span>
     </button>
   );
 
