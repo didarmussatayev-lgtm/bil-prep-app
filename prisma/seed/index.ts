@@ -34,10 +34,10 @@ import { NIS_BOOK_2 } from "./data/nis/book-2";
 import { NIS_BOOK_3 } from "./data/nis/book-3";
 import { KK_SECTIONS, KK_SUBJECTS, KK_TOPICS } from "./data/kk";
 import { ENG_BOOK_1, ENG_BOOK_2, ENG_PAPERS } from "./data/eng";
-import { RUS_BOOK_1, RUS_PAPERS } from "./data/rus";
+import { RUS_BOOK_1, RUS_BOOK_2, RUS_PAPERS } from "./data/rus";
 import { TODAY_BOOK_1, TODAY_PAPERS } from "./data/today";
 import { SCI_PAPERS } from "./data/nis/papers";
-import { KAZ_BOOK_1, KAZ_PAPERS } from "./data/kaz";
+import { KAZ_BOOK_1, KAZ_PAPERS, KZ5_BOOK_1, KZ5_BOOK_2 } from "./data/kaz";
 import { NIS_MATH_BOOK_1, KH_BOOK_1, KH_BOOK_2 } from "./data/nismath";
 
 const prisma = new PrismaClient();
@@ -49,8 +49,8 @@ const ALL_SUBJECTS = [
   { name: "Математика (НИШ)", slug: "nis-math", order: 8, sections: [NIS_MATH_BOOK_1, KH_BOOK_1, KH_BOOK_2] },
   { name: "Естествознание", slug: "nis-science", order: 3, sections: [NIS_BOOK_1, NIS_BOOK_2, NIS_BOOK_3] },
   { name: "Английский язык", slug: "nis-english", order: 4, sections: [ENG_BOOK_1, ENG_BOOK_2] },
-  { name: "Русский язык", slug: "nis-russian", order: 5, sections: [RUS_BOOK_1] },
-  { name: "Казахский язык", slug: "nis-kazakh", order: 6, sections: [KAZ_BOOK_1] },
+  { name: "Русский язык", slug: "nis-russian", order: 5, sections: [RUS_BOOK_1, RUS_BOOK_2] },
+  { name: "Казахский язык", slug: "nis-kazakh", order: 6, sections: [KAZ_BOOK_1, KZ5_BOOK_1, KZ5_BOOK_2] },
   { name: "Комплексное пробное", slug: "nis-today", order: 7, sections: [TODAY_BOOK_1] },
 ];
 

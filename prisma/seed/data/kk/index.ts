@@ -62,6 +62,50 @@ import kh2_4 from "./kh-2/2.4";
 import kh2_5 from "./kh-2/2.5";
 import kh2_6 from "./kh-2/2.6";
 import kh2_7 from "./kh-2/2.7";
+import kz5_1_1 from "./kz5-1/1.1";
+import kz5_1_2 from "./kz5-1/1.2";
+import kz5_1_3 from "./kz5-1/1.3";
+import kz5_1_4 from "./kz5-1/1.4";
+import kz5_1_5 from "./kz5-1/1.5";
+import kz5_1_6 from "./kz5-1/1.6";
+import kz5_1_7 from "./kz5-1/1.7";
+import kz5_1_8 from "./kz5-1/1.8";
+import kz5_1_9 from "./kz5-1/1.9";
+import kz5_1_10 from "./kz5-1/1.10";
+import kz5_1_11 from "./kz5-1/1.11";
+import kz5_1_12 from "./kz5-1/1.12";
+import kz5_1_13 from "./kz5-1/1.13";
+import kz5_1_14 from "./kz5-1/1.14";
+import kz5_1_15 from "./kz5-1/1.15";
+import kz5_1_16 from "./kz5-1/1.16";
+import kz5_2_1 from "./kz5-2/2.1";
+import kz5_2_2 from "./kz5-2/2.2";
+import kz5_2_3 from "./kz5-2/2.3";
+import kz5_2_4 from "./kz5-2/2.4";
+import kz5_2_5 from "./kz5-2/2.5";
+import kz5_2_6 from "./kz5-2/2.6";
+import kz5_2_7 from "./kz5-2/2.7";
+import kz5_2_8 from "./kz5-2/2.8";
+import kz5_2_9 from "./kz5-2/2.9";
+import kz5_2_10 from "./kz5-2/2.10";
+import kz5_2_11 from "./kz5-2/2.11";
+import kz5_2_12 from "./kz5-2/2.12";
+import kz5_2_13 from "./kz5-2/2.13";
+import kz5_2_14 from "./kz5-2/2.14";
+import kz5_2_15 from "./kz5-2/2.15";
+import kz5_2_16 from "./kz5-2/2.16";
+import kz5_2_17 from "./kz5-2/2.17";
+import rub2_1 from "./rub2/2.1";
+import rub2_2 from "./rub2/2.2";
+import rub2_3 from "./rub2/2.3";
+import rub2_4 from "./rub2/2.4";
+import rub2_5 from "./rub2/2.5";
+import rub2_6 from "./rub2/2.6";
+import rub2_7 from "./rub2/2.7";
+import rub2_8 from "./rub2/2.8";
+import rub2_9 from "./rub2/2.9";
+import rub2_10 from "./rub2/2.10";
+import rub2_11 from "./rub2/2.11";
 import nis2_1 from "./nis-2/2.1";
 import nis2_2 from "./nis-2/2.2";
 import nis2_3 from "./nis-2/2.3";
@@ -247,6 +291,9 @@ export const KK_SUBJECTS: Record<string, { name: string }> = {
 /** slug раздела → название */
 export const KK_SECTIONS: Record<string, { title: string }> = {
   "kh-1": { title: "Сандық сипаттамалар 1" },
+  "kz5-1": { title: "Қазақ тілі 5-сынып. 1-кітап" },
+  "kz5-2": { title: "Қазақ тілі 5-сынып. 2-кітап" },
+  "rub2": { title: "Орыс тілі. 2-кітап" },
   "kh-2": { title: "Сандық сипаттамалар 2" },
   "math2-1": { title: "Математика 2. I бөлім. Бүтін сандар" },
   "math2-2": { title: "Математика 2. II бөлім. Рационал сандар" },
@@ -295,6 +342,50 @@ export const KK_TOPICS: Record<string, KkTopic> = {
   "nis-2.2.1": nis2_1,
   "nis-2.2.2": nis2_2,
   "nis-2.2.3": nis2_3,
+  "kz5-1.1.1": kz5_1_1,
+  "kz5-1.1.2": kz5_1_2,
+  "kz5-1.1.3": kz5_1_3,
+  "kz5-1.1.4": kz5_1_4,
+  "kz5-1.1.5": kz5_1_5,
+  "kz5-1.1.6": kz5_1_6,
+  "kz5-1.1.7": kz5_1_7,
+  "kz5-1.1.8": kz5_1_8,
+  "kz5-1.1.9": kz5_1_9,
+  "kz5-1.1.10": kz5_1_10,
+  "kz5-1.1.11": kz5_1_11,
+  "kz5-1.1.12": kz5_1_12,
+  "kz5-1.1.13": kz5_1_13,
+  "kz5-1.1.14": kz5_1_14,
+  "kz5-1.1.15": kz5_1_15,
+  "kz5-1.1.16": kz5_1_16,
+  "kz5-2.2.1": kz5_2_1,
+  "kz5-2.2.2": kz5_2_2,
+  "kz5-2.2.3": kz5_2_3,
+  "kz5-2.2.4": kz5_2_4,
+  "kz5-2.2.5": kz5_2_5,
+  "kz5-2.2.6": kz5_2_6,
+  "kz5-2.2.7": kz5_2_7,
+  "kz5-2.2.8": kz5_2_8,
+  "kz5-2.2.9": kz5_2_9,
+  "kz5-2.2.10": kz5_2_10,
+  "kz5-2.2.11": kz5_2_11,
+  "kz5-2.2.12": kz5_2_12,
+  "kz5-2.2.13": kz5_2_13,
+  "kz5-2.2.14": kz5_2_14,
+  "kz5-2.2.15": kz5_2_15,
+  "kz5-2.2.16": kz5_2_16,
+  "kz5-2.2.17": kz5_2_17,
+  "rub2.2.1": rub2_1,
+  "rub2.2.2": rub2_2,
+  "rub2.2.3": rub2_3,
+  "rub2.2.4": rub2_4,
+  "rub2.2.5": rub2_5,
+  "rub2.2.6": rub2_6,
+  "rub2.2.7": rub2_7,
+  "rub2.2.8": rub2_8,
+  "rub2.2.9": rub2_9,
+  "rub2.2.10": rub2_10,
+  "rub2.2.11": rub2_11,
   "kh-1.1.1": kh1_1,
   "kh-1.1.2": kh1_2,
   "kh-1.1.3": kh1_3,
