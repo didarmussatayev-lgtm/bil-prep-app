@@ -7,7 +7,7 @@ import { ensureTopicCounts } from "@/lib/student/topic-counts";
 /**
  * Последовательное открытие материала для учеников, которые платят за доступ (freeAccess=false):
  *  • сначала открыта одна тема; следующая открывается, когда по текущей пройден тест на TOPIC_PASS_PERCENT%
- *    (если в теме нет тестовых вопросов — когда тема отмечена изученной);
+ *    (если в теме нет тестовых вопросов — когда тема отмечена изученной или решены все её задачи закрепления);
  *  • экзамены по книгам (предмет + уровень) идут по порядку: открыт только экзамен первой книги, проходить все темы
  *    перед ним не нужно; сдан на BOOK_EXAM_PASS_PERCENT% и выше — открываются все темы этой книги, первая тема
  *    следующей книги и её экзамен. (Книга без тестовых вопросов проходится по темам.)
@@ -44,16 +44,17 @@ export const getGate = cache(async (userId: string): Promise<Gate> => {
   if (!u || u.role !== "student" || u.isDemo || u.freeAccess) return NOT_GATED;
 
   await ensureTopicCounts();
-  const [topics, attempts, learnedRows] = await Promise.all([
+  const [topics, attempts, learnedRows, solvedRows] = await Promise.all([
     prisma.topic.findMany({
       where: { hidden: false },
-      select: { id: true, order: true, testCount: true, section: { select: { subjectId: true, level: true, order: true } } },
+      select: { id: true, order: true, testCount: true, practiceCount: true, section: { select: { subjectId: true, level: true, order: true } } },
     }),
     prisma.testAttempt.findMany({
       where: { userId, finishedAt: { not: null }, scope: { in: ["topic", "book"] } },
       select: { scope: true, topicId: true, subjectId: true, level: true, score: true, total: true },
     }),
     prisma.progress.findMany({ where: { userId, learnedAt: { not: null } }, select: { topicId: true } }),
+    prisma.taskResult.findMany({ where: { userId, correct: true, task: { hidden: false, type: "open" } }, select: { task: { select: { topicId: true } } } }),
   ]);
 
   const bestTopic = new Map<string, number>();
@@ -64,7 +65,13 @@ export const getGate = cache(async (userId: string): Promise<Gate> => {
     if (a.scope === "book" && a.level !== null) bestBook.set(bookKey(a.subjectId, a.level), Math.max(bestBook.get(bookKey(a.subjectId, a.level)) ?? 0, p));
   }
   const learned = new Set(learnedRows.map((l) => l.topicId));
-  const isDone = (t: { id: string; testCount: number | null }) => ((t.testCount ?? 0) > 0 ? (bestTopic.get(t.id) ?? -1) >= TOPIC_PASS_PERCENT : learned.has(t.id));
+  const solved = new Map<string, number>();
+  for (const r of solvedRows) solved.set(r.task.topicId, (solved.get(r.task.topicId) ?? 0) + 1);
+  // тема без теста засчитывается «Изучено» или когда решены все задачи закрепления (в списке она уже «Пройдено»)
+  const isDone = (t: { id: string; testCount: number | null; practiceCount: number | null }) =>
+    (t.testCount ?? 0) > 0
+      ? (bestTopic.get(t.id) ?? -1) >= TOPIC_PASS_PERCENT
+      : learned.has(t.id) || ((t.practiceCount ?? 0) > 0 && (solved.get(t.id) ?? 0) >= (t.practiceCount ?? 0));
 
   // предмет → уровень → темы по порядку
   type T = (typeof topics)[number];
