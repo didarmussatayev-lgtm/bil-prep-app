@@ -50,6 +50,7 @@ model User {
   contactPhone   String?         @map("contact_phone") // только цифры, 11 знаков: 7XXXXXXXXXX
   tariff         String? // «Офлайн», «Онлайн», «Самостоятельно», «Бесплатно»; пусто — берётся тариф последней оплаты
   // Когда ученик последний раз открывал «Уведомления» — всё, что опубликовано позже, считается непрочитанным
+  notices        Notice[]
   noticesSeenAt  DateTime?       @map("notices_seen_at")
 
   payments     Payment[]
@@ -484,8 +485,12 @@ model Notice {
   titleKk   String?  @map("title_kk")
   bodyKk    String?  @map("body_kk") @db.Text
   link      String? // внутренняя ссылка вида /bil/nis-kazakh/learn
+  // null — для всех учеников (что нового на сайте); иначе личное сообщение этому ученику от преподавателя
+  userId    String?  @map("user_id")
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now()) @map("created_at")
 
   @@index([createdAt])
+  @@index([userId, createdAt])
   @@map("notices")
 }

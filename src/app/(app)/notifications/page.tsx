@@ -4,6 +4,7 @@ import styles from "@/components/notices/notices.module.css";
 import { requireUser } from "@/lib/auth/guards";
 import { getLang, getT } from "@/lib/i18n/server";
 import { prisma } from "@/lib/prisma";
+import { noticesFor } from "@/lib/notices";
 
 export const dynamic = "force-dynamic";
 
@@ -14,7 +15,7 @@ export default async function NotificationsPage() {
   const lang = await getLang();
   const [me, notices] = await Promise.all([
     prisma.user.findUnique({ where: { id: user.id }, select: { noticesSeenAt: true } }),
-    prisma.notice.findMany({ orderBy: { createdAt: "desc" }, take: 50 }),
+    prisma.notice.findMany({ where: noticesFor(user.id), orderBy: { createdAt: "desc" }, take: 50 }),
   ]);
   const seen = me?.noticesSeenAt ?? new Date(Date.now() - 30 * 86_400_000);
   if (user.role === "student") await prisma.user.update({ where: { id: user.id }, data: { noticesSeenAt: new Date() } });
@@ -23,7 +24,7 @@ export default async function NotificationsPage() {
   return (
     <main className={ui.container}>
       <h1 className={ui.h1}>{t("Уведомления")}</h1>
-      <p className={ui.lead}>{t("Здесь появляется всё новое, что добавлено на сайт: темы, книги, пробные варианты.")}</p>
+      <p className={ui.lead}>{t("Здесь появляется всё новое, что добавлено на сайт: темы, книги, пробные варианты, — и сообщения от преподавателя.")}</p>
       {notices.length === 0 ? (
         <p className={ui.callout}>{t("Пока уведомлений нет.")}</p>
       ) : (
@@ -33,12 +34,12 @@ export default async function NotificationsPage() {
             const title = (lang === "kk" && n.titleKk) || n.title;
             const body = (lang === "kk" && n.bodyKk) || n.body;
             return (
-              <li key={n.id} className={`${styles.item} ${isNew ? styles.itemNew : ""}`}>
+              <li key={n.id} className={`${styles.item} ${isNew ? styles.itemNew : ""} ${n.userId ? styles.itemPersonal : ""}`}>
                 <div className={styles.itemHead}>
-                  <h2 className={styles.itemTitle}>{isNew && <span className={styles.newTag}>{t("Новое")}</span>}{title}</h2>
+                  <h2 className={styles.itemTitle}>{isNew && <span className={styles.newTag}>{t("Новое")}</span>}{n.userId && <span className={styles.personalTag}>{t("Лично вам")}</span>}{title}</h2>
                   <time className={styles.itemDate} dateTime={n.createdAt.toISOString()}>{date(n.createdAt)}</time>
                 </div>
-                {body && <p className={styles.itemBody}>{body}</p>}
+                {body && <p className={styles.itemBody} style={{ whiteSpace: "pre-wrap" }}>{body}</p>}
                 {n.link && <Link href={n.link} className={styles.itemLink}>{t("Открыть")} →</Link>}
               </li>
             );

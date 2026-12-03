@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { useT } from "@/lib/i18n/client";
 import ui from "@/components/student/ui.module.css";
@@ -7,7 +8,7 @@ import ui from "@/components/student/ui.module.css";
 export type HelpSource = { source: "practice" } | { source: "test"; attemptId: string };
 
 /**
- * «Не смог решить»: отметка уходит админу на разбор при встрече.
+ * «Не смог решить»: отметка уходит преподавателю, а задача остаётся у ученика в «Мои задачи на разбор» (/account/help).
  * Общая для закрепления (TaskCard) и тестов (TestRunner, TestResult).
  */
 export function HelpFlag({
@@ -70,7 +71,7 @@ export function HelpFlag({
       {(flag === "form" || flag === "sending") && (
         <div className={ui.helpBox}>
           <strong>{t("Отправить задачу на разбор")}</strong>
-          <p className={ui.muted}>{t("Преподаватель разберёт её с вами при встрече. Можно коротко написать, что не получилось.")}</p>
+          <p className={ui.muted}>{t("Задача сохранится в личном кабинете в разделе «Мои задачи на разбор»: вы сможете вернуться к ней позже или обсудить с преподавателем на онлайн- или офлайн-занятии (если у вас такой тариф). Можно коротко написать, что не получилось.")}</p>
           <textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={1000} placeholder={t("Что не получилось? (необязательно)")} aria-label={t("Что не получилось")} />
           <div className={ui.answerActions}>
             <button type="button" className={ui.btn} onClick={send} disabled={flag === "sending"}>
@@ -83,7 +84,7 @@ export function HelpFlag({
       )}
       {flag === "sent" && (
         <p className={ui.helpFlag}>
-          {t("✋ Отмечено — разберём на встрече.")}{" "}
+          {t("✋ Отмечено — задача ждёт вас в")}{" "}<Link href="/account/help">{t("«Мои задачи на разбор»")}</Link>.{" "}
           <button type="button" className={ui.linkButton} onClick={cancel}>{t("Снять отметку")}</button>
           {error && <span className={`${ui.feedback} ${ui.feedbackErr}`}> {error}</span>}
         </p>

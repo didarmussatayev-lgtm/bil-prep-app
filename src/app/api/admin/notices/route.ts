@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 // GET /api/admin/notices — последние уведомления ученикам
 export async function GET() {
   const g = await requireAdmin(); if (g.error) return g.error;
-  const items = await prisma.notice.findMany({ orderBy: { createdAt: "desc" }, take: 100 });
+  const items = await prisma.notice.findMany({ where: { userId: null }, orderBy: { createdAt: "desc" }, take: 100 });
   const students = await prisma.user.count({ where: { role: "student", isDemo: false } });
   return NextResponse.json({ items, students });
 }
