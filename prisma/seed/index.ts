@@ -134,15 +134,15 @@ const kkBag = (fields: Record<string, unknown> | undefined) =>
 
 const json = (v: unknown) => (v === undefined ? Prisma.JsonNull : (v as Prisma.InputJsonValue));
 
-async function seedTopic(sectionId: string, sectionSlug: string, t: SeedTopic, order: number, report: string[], hideNew = false) {
+async function seedTopic(sectionId: string, sectionSlug: string, t: SeedTopic, order: number, report: string[]) {
   const slug = `${sectionSlug}.${t.code}`;
   const kk = KK_TOPICS[slug];
   const topicI18n = kkBag(kk && { title: `${t.code} ${kk.title}`, ...(kk.explanation ? { explanation: kk.explanation } : {}) });
   const topic = await prisma.topic.upsert({
     where: { slug },
     update: { title: `${t.code} ${t.title}`, order, explanationContent: t.explanation, i18n: topicI18n },
-    // hideNew: новая тема создаётся скрытой (включают в админке после просмотра); повторный seed флаг не трогает
-    create: { slug, sectionId, title: `${t.code} ${t.title}`, order, explanationContent: t.explanation, i18n: topicI18n, ...(hideNew ? { hidden: true } : {}) },
+    // новая тема сразу видна ученикам (владелец просил ничего не скрывать); повторный seed флаг hidden не трогает
+    create: { slug, sectionId, title: `${t.code} ${t.title}`, order, explanationContent: t.explanation, i18n: topicI18n },
   });
 
   const all = [
@@ -241,7 +241,7 @@ async function main() {
         create: { slug: s.slug, subjectId: subject.id, title: s.title, order: s.order, level: (s as { level?: number }).level ?? 1, i18n: kkBag(KK_SECTIONS[s.slug]) },
       });
       console.log(`${s.title}:`);
-      for (const [i, t] of s.topics.entries()) pending.push(...(await seedTopic(section.id, s.slug, t, i + 1, review, (s as { hideNew?: boolean }).hideNew)));
+      for (const [i, t] of s.topics.entries()) pending.push(...(await seedTopic(section.id, s.slug, t, i + 1, review)));
     }
   }
 

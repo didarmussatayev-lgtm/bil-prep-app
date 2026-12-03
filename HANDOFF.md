@@ -55,12 +55,12 @@ Postgres; `kaspi-pos-automation` пока не нужен). Интерфейс R
 - Скиллы в репозитории: `design-taste-frontend`, `emilkowalski/skills`, `impeccable` (бинарники движка в `.gitignore`, ставятся `npx impeccable install`).
 
 - **«Количественные характеристики 1–2»** — книги `kh-1`/`kh-2` (level 2–3) в «Математике (НИШ)», ru + kk, см. `docs/pipeline/BRIEF-quant.md`.
-  Темы создаются скрытыми (`hideNew` у раздела) — включить в админке после просмотра.
 - **«Казахский язык 5 класс. Книга 1–2»** (EduCon «Қазақ тілі 5 сынып») — разделы `kz5-1` (уроки 1–16, level 2) и `kz5-2`
   (уроки 17–33, level 3) в «Казахском языке» (`nis-kazakh`), тема = урок, ru + kk, см. `docs/pipeline/BRIEF-kaz5.md`.
-  Тоже `hideNew` — темы скрыты до включения в админке.
 - **«Русский язык. Книга 2»** (EduCon, уроки 10–20: стили речи, несплошные тексты, логика) — раздел `rub2` (level 2) в
-  «Русском языке» (`nis-russian`), ru + kk, см. `docs/pipeline/BRIEF-rus2.md`. `hideNew`.
+  «Русском языке» (`nis-russian`), ru + kk, см. `docs/pipeline/BRIEF-rus2.md`.
+- **Новые книги сразу видны ученикам** (владелец просил ничего не скрывать; `hideNew` убран). Что скрыто в боевой базе —
+  GitHub Actions «Open hidden content» → Run workflow (по умолчанию только отчёт). Служебная тема пробных вариантов скрыта всегда.
 
 - **Техподдержка в WhatsApp** +7 747 360 95 14 (`SUPPORT_WHATSAPP` в `site-info.ts`): плавающая кнопка «Поддержка» у учеников,
   на входе и в «Купить доступ» (`src/components/support`), строка в контактах на странице входа.

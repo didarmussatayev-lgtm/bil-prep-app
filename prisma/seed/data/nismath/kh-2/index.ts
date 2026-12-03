@@ -13,6 +13,5 @@ export const KH_BOOK_2 = {
   title: "Количественные характеристики 2",
   level: 3,
   order: 3,
-  hideNew: true,
   topics: [t21, t22, t23, t24, t25, t26, t27] as SeedTopic[],
 };
