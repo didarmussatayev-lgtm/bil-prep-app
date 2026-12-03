@@ -1,0 +1,31 @@
+name: Open hidden content
+
+# Открывает ученикам темы новых книг, загруженных раньше скрытыми, и печатает, что ещё скрыто.
+# Автоматически — один раз после слияния (когда меняется сам скрипт); вручную — Run workflow (можно «только отчёт»).
+on:
+  push:
+    branches: [main]
+    paths:
+      - "prisma/seed/open-hidden.ts"
+  workflow_dispatch:
+    inputs:
+      report_only:
+        description: "Только отчёт, ничего не открывать"
+        type: boolean
+        default: true
+
+jobs:
+  open:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Открыть и показать скрытое
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_PUBLIC_URL }}
+          REPORT_ONLY: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.report_only == 'true' && '1' || '' }}
+        run: npx tsx prisma/seed/open-hidden.ts
