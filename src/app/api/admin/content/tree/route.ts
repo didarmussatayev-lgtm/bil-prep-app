@@ -12,7 +12,7 @@ export async function GET() {
       orderBy: { order: "asc" },
       select: {
         id: true, subjectId: true, title: true, level: true, order: true,
-        topics: { orderBy: { order: "asc" }, select: { id: true, title: true, order: true, hidden: true, explanationContent: true } },
+        topics: { where: { NOT: { slug: { startsWith: "exam-papers-" } } }, orderBy: { order: "asc" }, select: { id: true, title: true, order: true, hidden: true, explanationContent: true } },
       },
     }),
     prisma.task.groupBy({ by: ["topicId", "type", "hidden"], _count: true }),

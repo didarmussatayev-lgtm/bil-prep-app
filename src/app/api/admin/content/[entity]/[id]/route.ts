@@ -40,13 +40,18 @@ export async function DELETE(_: Request, { params }: Ctx) {
   return NextResponse.json({ ok: true });
 }
 
-/** Быстрые правки без полной формы: { hidden?: boolean, order?: number } — «скрыть/показать» и порядок. */
+/** Быстрые правки без полной формы: { hidden?: boolean, order?: number } — «скрыть/показать» и порядок; у раздела — { topicsHidden }. */
 export async function PATCH(req: Request, { params }: Ctx) {
   const g = await requireAdmin(); if (g.error) return g.error;
   const { entity, id } = await params;
   const cfg = ENTITIES[entity];
   if (!cfg) return NextResponse.json({ error: "unknown entity" }, { status: 404 });
   const body = await req.json().catch(() => null);
+  // раздел целиком: { topicsHidden } — показать/скрыть все его темы (новые книги загружаются скрытыми)
+  if (entity === "sections" && typeof body?.topicsHidden === "boolean") {
+    const r = await prisma.topic.updateMany({ where: { sectionId: id, hidden: !body.topicsHidden, NOT: { slug: { startsWith: "exam-papers-" } } }, data: { hidden: body.topicsHidden } });
+    return NextResponse.json({ updated: r.count });
+  }
   const data: Record<string, unknown> = {};
   if (typeof body?.hidden === "boolean" && (entity === "topics" || entity === "tasks")) data.hidden = body.hidden;
   if (Number.isInteger(body?.order) && entity !== "subjects") data.order = body.order;

@@ -73,6 +73,7 @@ export function ContentEditor() {
                     <details key={sec.id} className="ce-sec" open={sec.topics.some((t) => t.id === topicId)}>
                       <summary>
                         <span className="grow">{sec.title}</span>
+                        {sec.topics.some((t) => t.hidden) && <span className="tag warn">скрыто {sec.topics.filter((t) => t.hidden).length}</span>}
                         <span className="muted">{sec.topics.length}</span>
                       </summary>
                       {sec.topics.map((t, i) => (
@@ -93,6 +94,21 @@ export function ContentEditor() {
                       ))}
                       <div className="row" style={{ margin: "8px 0 0" }}>
                         <button className="sm" onClick={() => { setAdding({ kind: "topic", parent: sec.id }); setNewTitle(""); }}>＋ Тема</button>
+                        {sec.topics.some((t) => t.hidden) ? (
+                          <button className="sm primary" onClick={() => setConfirm({
+                            title: `Показать ученикам «${sec.title}»?`,
+                            text: `Скрытые темы раздела (${sec.topics.filter((t) => t.hidden).length}) станут видны ученикам вместе с задачами и тестами.`,
+                            label: "Показать все темы",
+                            run: async () => { await api("sections", "PATCH", { topicsHidden: false }, sec.id); },
+                          })}>Показать все темы</button>
+                        ) : sec.topics.length > 0 && (
+                          <button className="sm" onClick={() => setConfirm({
+                            title: `Скрыть «${sec.title}» от учеников?`,
+                            text: `Все темы раздела (${sec.topics.length}) пропадут у учеников. Прогресс сохранится.`,
+                            label: "Скрыть все темы",
+                            run: async () => { await api("sections", "PATCH", { topicsHidden: true }, sec.id); },
+                          })}>Скрыть все темы</button>
+                        )}
                         <button className="sm danger" onClick={() => setConfirm({
                           title: `Удалить раздел «${sec.title}»?`,
                           text: `Вместе с разделом удалятся ${sec.topics.length} тем и все их задачи (${sec.topics.reduce((n, t) => n + t.practice + t.test, 0)}), а также прогресс учеников по ним. Это нельзя отменить.`,
