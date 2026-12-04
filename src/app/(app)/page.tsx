@@ -1,5 +1,6 @@
 import Link from "next/link";
 import ui from "@/components/student/ui.module.css";
+import h from "@/components/student/home.module.css";
 import { getT } from "@/lib/i18n/server";
 import { requireUser } from "@/lib/auth/guards";
 import { unreadForStudent } from "@/lib/messages";
@@ -30,17 +31,17 @@ export default async function HomePage() {
       )}
       <div className={ui.homeGrid}>
         <div className={ui.homeCol}>
-          {summary && <TodayCard userId={user.id} summary={summary} />}
-          {student && <HelpCard userId={user.id} />}
-          <CourseCards userId={user.id} />
-          <WeakPlaces userId={user.id} />
+          {summary && <div className={h.oToday}><TodayCard userId={user.id} summary={summary} /></div>}
+          {student && <div className={h.oHelp}><HelpCard userId={user.id} /></div>}
+          <div className={h.oCourses}><CourseCards userId={user.id} /></div>
+          <div className={h.oWeak}><WeakPlaces userId={user.id} /></div>
         </div>
         {summary && (
           <div className={ui.homeCol}>
-            <ExamCard summary={summary} />
-            <LevelCard summary={summary} />
-            <ParentCard userId={user.id} />
-            <AccessLine userId={user.id} />
+            <div className={h.oExam}><ExamCard summary={summary} /></div>
+            <div className={h.oLevel}><LevelCard summary={summary} /></div>
+            <div className={h.oParent}><ParentCard userId={user.id} /></div>
+            <div className={h.oAccess}><AccessLine userId={user.id} /></div>
           </div>
         )}
       </div>

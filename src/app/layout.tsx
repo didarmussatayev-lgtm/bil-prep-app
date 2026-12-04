@@ -25,7 +25,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&display=swap&subset=cyrillic" />
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=Golos+Text:wght@400;500;600;700&family=PT+Serif:wght@700&display=swap&subset=cyrillic" />
         <script dangerouslySetInnerHTML={{ __html: themeInit }} />
       </head>
       <body><LangProvider lang={lang}>{children}</LangProvider><RegisterSW /></body>

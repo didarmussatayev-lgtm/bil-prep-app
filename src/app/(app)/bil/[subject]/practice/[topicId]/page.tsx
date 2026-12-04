@@ -79,12 +79,12 @@ export default async function TopicPracticePage({
       <h1 className={ui.h1}>{title}</h1>
       {lang === "kk" && <KkNote />}
       {testQuestions > 0 && (
-        <section className={ui.testCard}>
-          <strong>{t("Тест по теме")}</strong>
-          <p className={ui.muted}>{t("Вопросов: {n}. Без таймера, разбор — после завершения.", { n: testQuestions })}{(await getGate(user.id)).gated && <> {t("Чтобы открыть следующую тему, наберите не менее {p}%.", { p: TOPIC_PASS_PERCENT })}</>}</p>
-          <div className={ui.actions}>
-            <StartTestButton subject={slug} scope="topic" topicId={topic.id} label={t("Пройти тест по теме")} />
-          </div>
+        <section className={ui.testLine}>
+          <p>
+            <strong>{t("Тест по теме")}</strong> · {t("Вопросов: {n}. Без таймера, разбор — после завершения.", { n: testQuestions })}
+            {(await getGate(user.id)).gated && <> {t("Чтобы открыть следующую тему, наберите не менее {p}%.", { p: TOPIC_PASS_PERCENT })}</>}
+          </p>
+          <StartTestButton subject={slug} scope="topic" topicId={topic.id} label={t("Пройти тест по теме")} ghost />
         </section>
       )}
       {tasks.length === 0 ? (

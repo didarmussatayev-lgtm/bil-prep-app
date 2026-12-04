@@ -30,7 +30,7 @@
 .whoText { max-width: 14ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .iconBtn {
   display: inline-flex; align-items: center; justify-content: center;
-  width: 38px; height: 38px; padding: 0; color: var(--muted);
+  width: 44px; height: 44px; padding: 0; color: var(--muted);
   background: transparent; border: 1px solid transparent; border-radius: 10px;
   transition: background .15s, color .15s;
 }
@@ -44,6 +44,7 @@
 @media (max-width: 460px) {
   .brand { font-size: 0; gap: 0; } /* на узком телефоне — только значок: слову AlMath не хватает места рядом с кнопками */
   .brand::before { width: 28px; height: 28px; }
+  .brand { min-width: 44px; min-height: 44px; } /* значок-ссылка на главную: зона нажатия 44×44 */
   .headerRight { gap: 4px; }
   .whoText { display: none; }
   .whoInit {
@@ -51,7 +52,7 @@
     font-weight: 700; text-transform: uppercase; color: var(--accent); background: var(--accent-soft); border-radius: 50%;
   }
   .headerRight .btnGhost { padding: 7px 10px; font-size: 0.85rem; }
-  .headerRight .iconBtn { width: 34px; height: 34px; }
+  .headerRight .iconBtn { width: 44px; height: 44px; }
   .themeBtn { display: none; } /* на телефоне тема следует системной настройке */
 }
 
@@ -419,7 +420,7 @@ details[open] > .levelSummary::before, details[open] > .sectionSummary::before {
 .bottomNavArrow:disabled { opacity: 0.4; cursor: default; }
 
 /* белая кнопка на цветной карточке */
-.btnHero { display: inline-flex; align-items: center; justify-content: center; padding: 12px 22px; font-weight: 800; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.03em; text-decoration: none; color: var(--blue-shade); background: #fff; border-radius: 14px; box-shadow: 0 4px 0 rgba(0, 0, 0, 0.18); transition: transform .1s, box-shadow .1s; }
+.btnHero { display: inline-flex; align-items: center; justify-content: center; padding: 12px 22px; font-weight: 800; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.03em; text-decoration: none; color: #0a6fa3; background: #fff; border-radius: 14px; box-shadow: 0 4px 0 rgba(0, 0, 0, 0.18); transition: transform .1s, box-shadow .1s; }
 .btnHero:active { transform: translateY(4px); box-shadow: none; }
 @media (max-width: 560px) { .btnHero { width: 100%; } }
 
@@ -443,7 +444,7 @@ details[open] > .levelSummary::before, details[open] > .sectionSummary::before {
   .who { display: none; }
   .header { padding: 0 10px; gap: 6px; }
   .headerRight { gap: 2px; }
-  .headerRight .iconBtn { width: 32px; height: 32px; }
+  .headerRight .iconBtn { width: 44px; height: 44px; }
   .headerRight .btnGhost { padding: 7px 8px; }
 }
 /* поиск теперь виден на любой ширине: язык, тема и выход переехали в меню «Профиль» */
@@ -458,6 +459,7 @@ details[open] > .levelSummary::before, details[open] > .sectionSummary::before {
 /* главная: на компьютере шире и в две колонки (на телефоне — как раньше, одной колонкой) */
 .homeGrid { display: grid; grid-template-columns: minmax(0, 1fr); }
 .homeCol { min-width: 0; }
+@media (max-width: 999px) { .homeCol { display: contents; } } /* порядок блоков на телефоне задают классы order в home.module.css */
 @media (min-width: 1000px) {
   .containerWide { max-width: 1160px; }
   .homeGrid { grid-template-columns: minmax(0, 1fr) 300px; gap: 0 24px; align-items: start; }
@@ -478,3 +480,8 @@ details[open] > .levelSummary::before, details[open] > .sectionSummary::before {
   .navLink { width: auto; gap: 8px; padding: 0 10px; font-weight: 800; font-size: 0.95rem; color: var(--blue-shade); text-decoration: none; }
   .navText { display: inline; }
 }
+
+/* закрепление: тест по теме — одной строкой и второстепенной кнопкой, чтобы не спорить с задачей */
+.testLine { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 0 0 20px; padding: 12px 16px; background: var(--surface); border: 2px solid var(--border); border-radius: var(--radius-sm); }
+.testLine p { flex: 1 1 320px; margin: 0; font-size: 0.95rem; line-height: 1.45; color: color-mix(in srgb, var(--text) 80%, var(--muted)); }
+.testLine strong { color: var(--text); }

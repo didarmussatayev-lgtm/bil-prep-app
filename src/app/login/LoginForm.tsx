@@ -33,6 +33,7 @@ export function LoginForm({ notice, stats, plans = [], canRegister }: { notice?:
   useEffect(() => { if (notice || window.location.hash === "#login") dialog.current?.showModal(); }, [notice]);
 
   async function submit(creds?: { login: string; password: string }) {
+    if (!creds && (!login.trim() || !password)) { setError(t("Введите логин и пароль.")); return; }
     setError(null);
     setBusy(true);
     try {
@@ -54,12 +55,13 @@ export function LoginForm({ notice, stats, plans = [], canRegister }: { notice?:
 
   const nf = (n: number) => n.toLocaleString("ru-RU");
   const wa = (text: string) => `https://wa.me/${SITE_INFO.phone.replace("+", "")}?text=${encodeURIComponent(text)}`;
-  const factLine = stats
+  const siteLine = stats
     ? lang === "kk"
-      ? t("{a} тем и {b} задач с проверкой ответа, пробные тесты по предметам.", { a: nf(stats.topics), b: nf(stats.tasks) })
-      : `${nf(stats.topics)} ${ruPlural(stats.topics, "тема", "темы", "тем")} ${t("и")} ${nf(stats.tasks)} ${ruPlural(stats.tasks, "задача", "задачи", "задач")} ${t("с проверкой ответа, пробные тесты по предметам.")}`
-    : t("Темы, задачи с проверкой ответа и пробные тесты по предметам.");
+      ? t("На сайте {a} тем и {b} задач с проверкой ответа и разборами.", { a: nf(stats.topics), b: nf(stats.tasks) })
+      : `${t("На сайте")} ${nf(stats.topics)} ${ruPlural(stats.topics, "тема", "темы", "тем")} ${t("и")} ${nf(stats.tasks)} ${ruPlural(stats.tasks, "задача", "задачи", "задач")} ${t("с проверкой ответа и разборами.")}`
+    : null;
   const lessonsLine = t("Группа {g} учеников, {n} раза в неделю по {h} часа.", { g: LESSONS.group, n: LESSONS.perWeek, h: LESSONS.hours });
+  const address = lang === "kk" ? LESSONS.address.kk : LESSONS.address.ru;
   // плавно к тарифам (без рывка для тех, кто отключил анимацию в системе)
   const goPrices = (e: React.MouseEvent) => {
     const el = document.getElementById("prices");
@@ -70,6 +72,10 @@ export function LoginForm({ notice, stats, plans = [], canRegister }: { notice?:
     history.replaceState(null, "", "#prices");
   };
   const coachName = lang === "kk" ? COACH.name.kk : COACH.name.ru;
+  const years = SITE_INFO.yearsTo - SITE_INFO.yearsFrom;
+  const today = new Date().toISOString().slice(0, 10);
+  // «…, 1 месяц» в названии тарифа не нужно: рядом и так «в месяц»
+  const planTitle = (s: string) => s.replace(/,\s*1\s*(месяц|ай)$/i, "");
 
   return (
     <main className={styles.page}>
@@ -83,32 +89,30 @@ export function LoginForm({ notice, stats, plans = [], canRegister }: { notice?:
           </div>
         </header>
 
-        {/* 1. первый экран */}
+        {/* 1. первый экран: что предлагаем, кто ведёт, два действия */}
         <div className={styles.hero}>
-          <section className={styles.intro} data-enter>
-            <p className={styles.badge}>{t("Для учеников {g} классов", { g: SITE_INFO.grades })}</p>
+          <section className={styles.intro}>
             <h1 className={styles.title}>{t("Подготовка к поступлению в БИЛ, НИШ и РФМШ")}</h1>
-            <p className={styles.fact}>{factLine}</p>
+            <p className={styles.offer}>
+              {t("Для учеников {g} классов.", { g: SITE_INFO.grades })}{" "}
+              {t("Занятия в группах по {g} человек, {n} раза в неделю по {h} часа — в Астане или онлайн.", { g: LESSONS.group, n: LESSONS.perWeek, h: LESSONS.hours })}
+            </p>
             <div className={styles.heroActions}>
-              <button type="button" className={styles.buttonLink} onClick={demo} disabled={busy}>{t("Попробовать бесплатно")}</button>
-              <a className={styles.buttonGhostLink} href={wa(t("Здравствуйте! Хочу записаться на занятия."))} target="_blank" rel="noopener noreferrer">{t("Записаться на занятия")}</a>
+              <a className={styles.buttonLink} href={wa(t("Здравствуйте! Хочу записаться на занятия."))} target="_blank" rel="noopener noreferrer"><WaIcon />{t("Записаться в WhatsApp")}</a>
+              <button type="button" className={styles.buttonGhostLink} onClick={demo} disabled={busy}>{busy ? t("Входим…") : t("Попробовать бесплатно")}</button>
             </div>
-            <p className={styles.note}>{t("Демо без оплаты: по одной теме, одному закреплению и одному тесту на каждый предмет.")}</p>
             <p className={styles.note}>{t("Уже учитесь?")} <button type="button" className={styles.inlineLink} onClick={openLogin}>{t("Войти в кабинет")}</button></p>
           </section>
 
-          <aside className={styles.coach} data-enter aria-label={t("О тренере")}>
-            <div className={styles.coachHead}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img className={styles.coachPhoto} src={COACH.photo} alt={t("Тренер {name}", { name: coachName })} width={112} height={112} />
-              <div>
-                <p className={styles.coachKicker}>{t("Тренер")}</p>
-                <h2 className={styles.coachName}>{coachName}</h2>
-                <p className={styles.coachRole}>{t("Работал в БИЛ в {a}–{b} годах", { a: SITE_INFO.yearsFrom, b: SITE_INFO.yearsTo })}</p>
-              </div>
+          <aside className={styles.coach} aria-label={t("О тренере")}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className={styles.coachPhoto} src={COACH.photo} alt={t("Тренер {name}", { name: coachName })} width={96} height={96} />
+            <div className={styles.coachText}>
+              <h2 className={styles.coachName}>{t("{name}, тренер", { name: coachName })}</h2>
+              <p className={styles.coachRole}>{t("{n} лет работал в БИЛ ({a}–{b})", { n: years, a: SITE_INFO.yearsFrom, b: SITE_INFO.yearsTo })}</p>
             </div>
             {COACH.admittedPercent !== null && (
-              <div className={styles.coachStat}><b>{COACH.admittedPercent}%</b><span>{t("учеников поступили в НИШ и БИЛ")}</span></div>
+              <p className={styles.coachStat}><b>{COACH.admittedPercent}%</b> {t("учеников поступили в НИШ и БИЛ")}</p>
             )}
             {COACH.reviews.map((r) => (
               <figure key={r.author} className={styles.review}><blockquote>«{r.text}»</blockquote><figcaption>{r.author}</figcaption></figure>
@@ -119,58 +123,86 @@ export function LoginForm({ notice, stats, plans = [], canRegister }: { notice?:
         {/* 2. даты */}
         <section className={styles.block} aria-labelledby="dates-h">
           <h2 id="dates-h" className={styles.blockTitle}>{t("Даты экзаменов · поступление {y}", { y: ADMISSION_YEAR })}</h2>
-          <ul className={styles.cards}>
-            {EXAMS.map((e) => (
-              <li key={e.key}>
-                <h3>{e.title}</h3>
-                <p className={styles.date}>{lang === "kk" ? e.exam.kk : e.exam.ru}</p>
-                <p className={styles.dateApply}>{t("Регистрация: {d}", { d: lang === "kk" ? e.apply.kk : e.apply.ru })}</p>
-              </li>
-            ))}
+          <ul className={styles.dates}>
+            {EXAMS.map((e) => {
+              const open = today >= e.applyFrom && today <= e.countdown;
+              return (
+                <li key={e.key}>
+                  <h3>{t(e.title)}</h3>
+                  <p className={styles.date}>{lang === "kk" ? e.exam.kk : e.exam.ru}</p>
+                  <p className={styles.dateApply}>
+                    {open && <span className={styles.openTag}>{t("Регистрация открыта")}</span>}
+                    {open ? t("с {d}", { d: lang === "kk" ? e.apply.kk.replace(/ бастап$/, "") : e.apply.ru.replace(/^(с|со) /, "") }) : t("Регистрация: {d}", { d: lang === "kk" ? e.apply.kk : e.apply.ru })}
+                  </p>
+                </li>
+              );
+            })}
           </ul>
         </section>
 
-        {/* 3. демо */}
-        <section className={`${styles.block} ${styles.demo}`} aria-labelledby="demo-h">
-          <div>
-            <h2 id="demo-h" className={styles.blockTitle}>{t("Попробовать бесплатно")}</h2>
-            <p className={styles.blockText}>{t("Без регистрации и оплаты: откройте по одной теме, одному закреплению и одному тесту на каждый предмет — так же, как это видит ученик.")}</p>
-          </div>
-          <button type="button" className={styles.buttonLink} onClick={demo} disabled={busy}>{busy ? t("Входим…") : t("Открыть демо")}</button>
-        </section>
-
-        {/* 4. цены */}
+        {/* 3. цены: занятия с тренером / только сайт */}
         <section id="prices" className={`${styles.block} ${styles.anchor}`} aria-labelledby="price-h">
           <h2 id="price-h" className={styles.blockTitle}>{t("Форматы и цены")}</h2>
+
+          <h3 className={styles.group}>{t("Занятия с тренером")}</h3>
+          <p className={styles.groupNote}>{lessonsLine} {t("Доступ к сайту входит в стоимость.")}</p>
           <ul className={styles.cards}>
-            <li><h3>{t("Офлайн")}</h3><p className={styles.price}>{nf(SITE_INFO.offlinePrice)} ₸ <small>{t("в месяц")}</small></p><ul className={styles.facts}><li>{lessonsLine}</li><li>{t("Адрес: {a}", { a: lang === "kk" ? LESSONS.address.kk : LESSONS.address.ru })}</li><li>{t("Доступ к сайту входит в стоимость.")}</li></ul><a className={styles.cardBtn} href={wa(t("Здравствуйте! Хочу записаться на офлайн-занятия."))} target="_blank" rel="noopener noreferrer">{t("Записаться")}</a></li>
-            <li><h3>{t("Онлайн")}</h3><p className={styles.price}>{nf(SITE_INFO.onlinePrice)} ₸ <small>{t("в месяц")}</small></p><ul className={styles.facts}><li>{lessonsLine}</li><li>{t("Доступ к сайту входит в стоимость.")}</li></ul><a className={styles.cardBtn} href={wa(t("Здравствуйте! Хочу записаться на онлайн-занятия."))} target="_blank" rel="noopener noreferrer">{t("Записаться")}</a></li>
+            <li>
+              <h4>{t("Офлайн")}</h4>
+              <p className={styles.price}>{nf(SITE_INFO.offlinePrice)} ₸ <small>{t("в месяц")}</small></p>
+              <p className={styles.cardText}>{t("Адрес: {a}", { a: address })}</p>
+              <a className={styles.cardBtn} href={wa(t("Здравствуйте! Хочу записаться на офлайн-занятия."))} target="_blank" rel="noopener noreferrer"><WaIcon />{t("Записаться в WhatsApp")}</a>
+            </li>
+            <li>
+              <h4>{t("Онлайн")}</h4>
+              <p className={styles.price}>{nf(SITE_INFO.onlinePrice)} ₸ <small>{t("в месяц")}</small></p>
+              <p className={styles.cardText}>{t("Те же занятия по видеосвязи, из дома.")}</p>
+              <a className={styles.cardBtn} href={wa(t("Здравствуйте! Хочу записаться на онлайн-занятия."))} target="_blank" rel="noopener noreferrer"><WaIcon />{t("Записаться в WhatsApp")}</a>
+            </li>
+          </ul>
+
+          <h3 className={styles.group}>{t("Только сайт")}</h3>
+          <p className={styles.groupNote}>{t("Теория, задачи и тесты с ответами и разборами — ученик занимается сам, в своём темпе.")}</p>
+          <ul className={styles.cards}>
             {(plans.length ? plans : [{ id: "", title: t("Самостоятельное обучение"), months: 1, price: SITE_INFO.selfPriceFallback }]).map((p) => (
               <li key={p.id || "self"}>
-                <h3>{p.title}</h3>
+                <h4>{planTitle(p.title)}</h4>
                 <p className={styles.price}>{nf(p.price)} ₸ <small>{p.months === 1 ? t("в месяц") : t("за {m} мес.", { m: p.months })}</small></p>
-                <p className={styles.cardText}>{t("Доступ к сайту: теория, задачи и тесты с ответами и разборами.")}</p>
+                <p className={styles.cardText}>{/тренер/i.test(p.title) ? t("Доступ к сайту и 1 час в неделю занятий с тренером.") : t("Доступ к сайту без занятий с тренером.")}</p>
                 {canRegister
                   ? <Link className={styles.cardBtn} href={p.id ? `/register?plan=${p.id}` : "/register"}>{t("Купить доступ")}</Link>
-                  : <a className={styles.cardBtn} href={wa(t("Здравствуйте! Хочу купить доступ к сайту: {p}.", { p: p.title }))} target="_blank" rel="noopener noreferrer">{t("Купить доступ")}</a>}
+                  : <a className={styles.cardBtn} href={wa(t("Здравствуйте! Хочу купить доступ к сайту: {p}.", { p: p.title }))} target="_blank" rel="noopener noreferrer"><WaIcon />{t("Купить доступ")}</a>}
               </li>
             ))}
           </ul>
+        </section>
+
+        {/* 4. демо */}
+        <section className={`${styles.block} ${styles.demo}`} aria-labelledby="demo-h">
+          <div>
+            <h2 id="demo-h" className={styles.blockTitle}>{t("Посмотрите сайт изнутри")}</h2>
+            <p className={styles.blockText}>
+              {siteLine && <>{siteLine} </>}
+              {t("В демо без регистрации открыты по одной теме, одному закреплению и одному тесту на каждый предмет.")}
+            </p>
+          </div>
+          <button type="button" className={styles.buttonGhostLink} onClick={demo} disabled={busy}>{busy ? t("Входим…") : t("Открыть демо")}</button>
         </section>
 
         {/* 5. запись */}
-        <section className={styles.block} aria-labelledby="contact-h">
+        <section className={`${styles.block} ${styles.contact}`} aria-labelledby="contact-h">
           <h2 id="contact-h" className={styles.blockTitle}>{t("Записаться или задать вопрос")}</h2>
           <p className={styles.phone}><a href={`tel:${SITE_INFO.phone}`}>{SITE_INFO.phoneView}</a></p>
+          <p className={styles.blockText}>{t("Адрес: {a}", { a: address })}</p>
           <div className={styles.actions}>
-            <a className={styles.buttonLink} href={`tel:${SITE_INFO.phone}`}>{t("Позвонить")}</a>
-            <a className={styles.buttonGhostLink} href={wa(t("Здравствуйте! Хочу записаться на занятия."))} target="_blank" rel="noopener noreferrer">{t("Написать в WhatsApp")}</a>
+            <a className={styles.buttonLink} href={wa(t("Здравствуйте! Хочу записаться на занятия."))} target="_blank" rel="noopener noreferrer"><WaIcon />{t("Написать в WhatsApp")}</a>
+            <a className={styles.buttonGhostLink} href={`tel:${SITE_INFO.phone}`}>{t("Позвонить")}</a>
           </div>
         </section>
 
         <footer className={styles.footer}>
           <span>© AlMath</span>
-          <span>{t("Техподдержка для учеников (вход, оплата, ошибки на сайте) — WhatsApp")}{" "}
+          <span>{t("Только для учеников: вход, оплата, ошибки на сайте — WhatsApp")}{" "}
             <a href={`https://wa.me/${SUPPORT_WHATSAPP.phone}`} target="_blank" rel="noopener noreferrer">{SUPPORT_WHATSAPP.phoneView}</a></span>
         </footer>
       </div>
@@ -192,12 +224,18 @@ export function LoginForm({ notice, stats, plans = [], canRegister }: { notice?:
               <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
             </label>
             {error && <p className={styles.error} role="alert">{error}</p>}
-            <button className={styles.button} type="submit" disabled={busy || !login || !password}>{busy ? t("Входим…") : t("Войти в кабинет")}</button>
+            <button className={styles.button} type="submit" disabled={busy}>{busy ? t("Входим…") : t("Войти в кабинет")}</button>
           </form>
-          {canRegister && <p className={styles.altLink}>{t("Нет аккаунта?")} <Link href="/register">{t("Создать аккаунт")}</Link></p>}
+          {canRegister && <p className={styles.altLink}>{t("Ещё нет доступа?")} <Link href="/register">{t("Купить доступ")}</Link></p>}
         </div>
       </dialog>
       <SupportButton variant="enroll" />
     </main>
   );
 }
+
+const WaIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.2.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z" />
+  </svg>
+);

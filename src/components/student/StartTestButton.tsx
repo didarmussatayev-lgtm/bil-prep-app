@@ -13,6 +13,7 @@ export function StartTestButton({
   level,
   label,
   disabled,
+  ghost = false,
 }: {
   subject: string;
   scope: "topic" | "section" | "full" | "book";
@@ -21,6 +22,8 @@ export function StartTestButton({
   level?: number; // для scope="book"
   label: string;
   disabled?: boolean;
+  /** второстепенная кнопка (не зелёная) — когда на экране уже есть главное действие */
+  ghost?: boolean;
 }) {
   const router = useRouter();
   const t = useT();
@@ -51,7 +54,7 @@ export function StartTestButton({
 
   return (
     <div>
-      <button className={ui.btn} onClick={start} disabled={disabled || busy}>
+      <button className={ghost ? ui.btnGhost : ui.btn} onClick={start} disabled={disabled || busy}>
         {busy ? t("Готовим вопросы…") : label}
       </button>
       {error && <p className={ui.error} role="alert">{error}</p>}

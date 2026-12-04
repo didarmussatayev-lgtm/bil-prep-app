@@ -10,24 +10,25 @@
   --border: #e5e5e5;
   --border-strong: #d4d4d4;
   --text: #3c3c3c;
-  --muted: #777777;
+  --muted: #636363; /* было #777: на светлом фоне не дотягивало до 4.5:1 */
 
   /* зелёный — главное действие и прогресс, синий — второй акцент (подсказки, выбор) */
   --accent: #58cc02;
   --accent-hover: #4fbd00;
   --accent-shade: #46a302;
-  --accent-text: #3d8c00;
+  --accent-text: #2f7300;
   --accent-soft: #e8f8d8;
-  --on-accent: #ffffff;
+  /* текст на ярко-зелёной кнопке — тёмный: белый на #58cc02 даёт 2.1:1, тёмный — 6.7:1 */
+  --on-accent: #173300;
   --blue: #1cb0f6;
-  --blue-shade: #1899d6;
+  --blue-shade: #0a6fa3; /* ссылки и текст синим: 5.5:1 на белом (было #1899d6, 3.2:1) */
   --blue-soft: #ddf4ff;
 
   --ok: #3d8c00;
   --ok-soft: #e8f8d8;
   --bad: #ea2b2b;
   --bad-soft: #ffdfe0;
-  --warn: #b86e00;
+  --warn: #8a5200;
   --warn-soft: #fff0cc;
 
   --shadow-sm: 0 2px 0 rgba(0, 0, 0, 0.04);
@@ -57,9 +58,9 @@
     --accent-shade: #3f9300;
     --accent-text: #78d92f;
     --accent-soft: #1f3a17;
-    --on-accent: #ffffff;
+    --on-accent: #173300;
     --blue: #49c0f8;
-    --blue-shade: #1899d6;
+    --blue-shade: #49c0f8;
     --blue-soft: #14323f;
     --ok: #78d92f;
     --ok-soft: #1f3a17;
@@ -86,9 +87,9 @@
   --accent-shade: #3f9300;
   --accent-text: #78d92f;
   --accent-soft: #1f3a17;
-  --on-accent: #ffffff;
+  --on-accent: #173300;
   --blue: #49c0f8;
-  --blue-shade: #1899d6;
+  --blue-shade: #49c0f8;
   --blue-soft: #14323f;
   --ok: #78d92f;
   --ok-soft: #1f3a17;
