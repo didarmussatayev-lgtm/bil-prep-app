@@ -4,7 +4,8 @@ import { useState } from "react";
 import type { PublicTask } from "@/lib/content/types";
 import { RichText, renderRichInline } from "@/components/content/RichText";
 import { refreshGamification } from "@/components/student/GamificationHost";
-import { useT } from "@/lib/i18n/client";
+import { useLang, useT } from "@/lib/i18n/client";
+import { ptsText } from "@/lib/gamification/config";
 import ui from "@/components/student/ui.module.css";
 import { AnswerInput, type AnswerDraft } from "./AnswerInput";
 import { HelpFlag } from "./HelpFlag";
@@ -80,6 +81,7 @@ export function TaskCard({
   onFlagChange?: (flagged: boolean) => void;
 }) {
   const t = useT();
+  const lang = useLang();
   const [draft, setDraft] = useState<AnswerDraft>(() => (solved && savedAnswer && task.answerType ? answerToDraft(task.answerType, savedAnswer) : {}));
   const [status, setStatus] = useState<"idle" | "checking" | "correct" | "wrong">(solved ? "correct" : "idle");
   const [error, setError] = useState("");
@@ -181,7 +183,7 @@ export function TaskCard({
             )}
           </div>
           <div className={ui.answerActions}>
-            {status === "correct" && <span className={`${ui.feedback} ${ui.feedbackOk}`}>{t("✓ Верно! Отличная работа")}{xp > 0 ? ` +${xp} XP` : ""}</span>}
+            {status === "correct" && <span className={`${ui.feedback} ${ui.feedbackOk}`}>{t("✓ Верно! Отличная работа")}{xp > 0 ? ` +${ptsText(xp, lang)}` : ""}</span>}
             {status === "wrong" && <span className={`${ui.feedback} ${ui.feedbackBad}`}>{t("✗ Пока неверно — попробуйте ещё раз")}</span>}
             {error && <span className={`${ui.feedback} ${ui.feedbackErr}`}>{error}</span>}
           </div>

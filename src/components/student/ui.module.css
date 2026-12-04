@@ -15,7 +15,7 @@
   border-bottom: 2px solid var(--border);
 }
 .brand {
-  display: inline-flex; align-items: center; gap: 10px;
+  display: inline-flex; align-items: center; gap: 10px; min-height: 44px;
   font-weight: 700; letter-spacing: -0.01em; color: inherit; text-decoration: none; white-space: nowrap;
 }
 .brand { font-weight: 800; font-size: 1.15rem; color: var(--accent-text); }
@@ -338,6 +338,8 @@ details[open] > .levelSummary::before, details[open] > .sectionSummary::before {
 
 /* ───────── упражнения: одна задача + нижняя панель номеров ───────── */
 .practice { padding-bottom: 112px; }
+.practice:has(+ .testLine) { padding-bottom: 0; } /* место под нижнюю панель номеров — после строки теста */
+.practice + .testLine { margin-bottom: 112px; }
 .practiceStat { display: flex; align-items: center; gap: 12px; margin: 0 0 20px; font-size: 1rem; font-weight: 700; color: color-mix(in srgb, var(--text) 72%, var(--muted)); }
 .practiceStat .bar { flex: 1; max-width: 220px; height: 6px; }
 
@@ -482,6 +484,6 @@ details[open] > .levelSummary::before, details[open] > .sectionSummary::before {
 }
 
 /* закрепление: тест по теме — одной строкой и второстепенной кнопкой, чтобы не спорить с задачей */
-.testLine { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 0 0 20px; padding: 12px 16px; background: var(--surface); border: 2px solid var(--border); border-radius: var(--radius-sm); }
+.testLine { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 28px 0 0; padding: 12px 16px; background: var(--surface); border: 2px solid var(--border); border-radius: var(--radius-sm); }
 .testLine p { flex: 1 1 320px; margin: 0; font-size: 0.95rem; line-height: 1.45; color: color-mix(in srgb, var(--text) 80%, var(--muted)); }
 .testLine strong { color: var(--text); }

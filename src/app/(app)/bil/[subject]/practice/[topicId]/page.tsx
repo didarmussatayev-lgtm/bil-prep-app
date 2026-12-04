@@ -78,15 +78,6 @@ export default async function TopicPracticePage({
       />
       <h1 className={ui.h1}>{title}</h1>
       {lang === "kk" && <KkNote />}
-      {testQuestions > 0 && (
-        <section className={ui.testLine}>
-          <p>
-            <strong>{t("Тест по теме")}</strong> · {t("Вопросов: {n}. Без таймера, разбор — после завершения.", { n: testQuestions })}
-            {(await getGate(user.id)).gated && <> {t("Чтобы открыть следующую тему, наберите не менее {p}%.", { p: TOPIC_PASS_PERCENT })}</>}
-          </p>
-          <StartTestButton subject={slug} scope="topic" topicId={topic.id} label={t("Пройти тест по теме")} ghost />
-        </section>
-      )}
       {tasks.length === 0 ? (
         <p className={ui.callout}>{t("Задач по этой теме пока нет.")}</p>
       ) : (
@@ -97,6 +88,16 @@ export default async function TopicPracticePage({
           savedAnswers={savedAnswers}
           next={next}
         />
+      )}
+      {/* тест — после задач: сначала закрепление, потом проверка */}
+      {testQuestions > 0 && (
+        <section className={ui.testLine}>
+          <p>
+            <strong>{t("Тест по теме")}</strong> · {t("Вопросов: {n}. Без таймера, разбор — после завершения.", { n: testQuestions })}
+            {(await getGate(user.id)).gated && <> {t("Чтобы открыть следующую тему, наберите не менее {p}%.", { p: TOPIC_PASS_PERCENT })}</>}
+          </p>
+          <StartTestButton subject={slug} scope="topic" topicId={topic.id} label={t("Пройти тест по теме")} ghost />
+        </section>
       )}
 
     </main>

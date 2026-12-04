@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLang, useT } from "@/lib/i18n/client";
+import { XP, ptsText } from "@/lib/gamification/config";
 import styles from "./gami.module.css";
 
 type Item = { also?: string[]; key: string; icon: string; title: { ru: string; kk: string }; desc: { ru: string; kk: string } };
@@ -46,9 +47,9 @@ export function GamificationHost() {
   const isLevel = cur?.key.startsWith("lvl:");
   return (
     <>
-      <Link href="/achievements" className={styles.chip} aria-label={t("Достижения")}>
-        <span>🔥 {s.streak}</span>
-        <span>⭐ {s.level}</span>
+      <Link href="/achievements" className={styles.chip} aria-label={t("Дней подряд: {n}, уровень {l}. Достижения", { n: s.streak, l: s.level })}>
+        <span aria-hidden="true">🔥 {s.streak}</span>
+        <span aria-hidden="true">⭐ {s.level}</span>
       </Link>
       {cur && createPortal(
         <div className={styles.overlay} role="dialog" aria-modal="true" aria-label={t("Новое достижение!")} onClick={dismiss}>
@@ -57,7 +58,7 @@ export function GamificationHost() {
             <p className={styles.kicker}>{isLevel ? t("Новый уровень!") : t("Новое достижение!")}</p>
             <h2 className={styles.title}>{cur.title[lang]}</h2>
             <p className={styles.desc}>{cur.desc[lang]}</p>
-            {!isLevel && <span className={styles.xpBadge}>+50 XP</span>}
+            {!isLevel && <span className={styles.xpBadge}>+{ptsText(XP.achievement, lang)}</span>}
             <div><button type="button" autoFocus onClick={dismiss} style={{ minHeight: 48, padding: "0 28px", borderRadius: 12, border: 0, background: "var(--accent)", color: "var(--on-accent)", fontWeight: 700, fontSize: "1rem", cursor: "pointer" }}>{t("Ура!")}</button></div>
           </div>
         </div>,

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { getLang, getT } from "@/lib/i18n/server";
-import { ACHIEVEMENTS, levelTitle } from "@/lib/gamification/config";
+import { ACHIEVEMENTS, levelTitle, ptsText } from "@/lib/gamification/config";
 import { getSummary } from "@/lib/gamification/engine";
 import { hasParentData } from "@/lib/parents";
 import { paywallEnabled } from "@/lib/payments/config";
@@ -39,17 +39,16 @@ export async function TodayCard({ userId, summary }: { userId: string; summary: 
   const cta = step.kind === "test" ? t("Продолжить тест") : step.kind === "locked" ? t("К тесту по теме") : step.kind === "practice" ? t("Продолжить занятие") : t("Начать занятие");
   return (
     <section className={`${s.card} ${s.today}`} aria-labelledby="today-h">
-      <p className={s.kicker}>{t("Сегодня")} · {courseName(step.course, t)}, {step.subject}</p>
       <h2 id="today-h" className={s.todayTitle}>{step.title}</h2>
-      <p className={s.sub}>{sub}</p>
+      <p className={s.sub}>{courseName(step.course, t)}, {step.subject} · {sub}</p>
       <div className={s.goalHead}>
         <span>{pct >= 100 ? t("Цель дня выполнена!") : t("Цель дня")}</span>
-        <span>{t("{a} из {b} очков", { a: Math.min(summary.todayPoints, summary.goal), b: summary.goal })}</span>
+        <span>{t("{a} из {b}", { a: Math.min(summary.todayPoints, summary.goal), b: summary.goal })}</span>
       </div>
-      <div className={s.bar} role="progressbar" aria-label={t("Цель дня")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-valuetext={t("{a} из {b} очков", { a: Math.min(summary.todayPoints, summary.goal), b: summary.goal })}>
+      <div className={s.bar} role="progressbar" aria-label={t("Цель дня")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-valuetext={t("{a} из {b}", { a: Math.min(summary.todayPoints, summary.goal), b: summary.goal })}>
         <div className={s.barFill} style={{ width: `${pct}%` }} />
       </div>
-      <p className={s.note}>{t("Задача — 1 очко, тема и тест — по 5.")}</p>
+      <p className={s.note}>{t("Цель — решить {n} задач. Изученная тема или тест засчитываются как {n} задач.", { n: summary.goal })}</p>
       <Link href={step.href} className={`${ui.btnLarge} ${s.todayBtn}`}>{cta}</Link>
     </section>
   );
@@ -165,7 +164,7 @@ export async function LevelCard({ summary }: { summary: Summary }) {
       <Link href="/achievements" className={s.lvlLink}>
         <div className={s.lvlHead}>
           <strong>{t("Уровень {n}", { n: summary.level })} · {levelTitle(summary.level, lang)}</strong>
-          <span>{summary.xp} XP</span>
+          <span>{ptsText(summary.xp, lang)}</span>
         </div>
         <div className={s.bar} role="progressbar" aria-label={t("До следующего уровня")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
           <div className={s.barFill} style={{ width: `${pct}%` }} />
