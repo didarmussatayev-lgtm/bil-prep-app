@@ -11,6 +11,9 @@
 /* первый экран */
 .hero { display: grid; gap: 24px; padding: 20px 0 8px; }
 @media (min-width: 900px) { .hero { grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr); gap: 48px; align-items: center; padding: 40px 0 16px; } }
+.badge { display: inline-block; margin: 0 0 14px; padding: 6px 12px; font-size: 0.95rem; font-weight: 800; color: var(--accent-text); background: var(--accent-soft); border-radius: 999px; }
+.facts { flex: 1; list-style: disc; margin: 0 0 18px; padding-left: 18px; line-height: 1.5; color: color-mix(in srgb, var(--text) 82%, var(--muted)); }
+.facts li + li { margin-top: 4px; }
 .title { margin: 0 0 14px; font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 800; line-height: 1.08; letter-spacing: -0.02em; }
 .fact { margin: 0 0 22px; max-width: 48ch; font-size: 1.15rem; line-height: 1.5; color: color-mix(in srgb, var(--text) 82%, var(--muted)); }
 .heroActions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
@@ -40,7 +43,7 @@
 .blockTitle { margin: 0 0 16px; font-size: clamp(1.35rem, 3.2vw, 1.8rem); font-weight: 800; line-height: 1.15; letter-spacing: -0.01em; }
 .blockText { max-width: 60ch; margin: 0; font-size: 1.02rem; line-height: 1.55; color: color-mix(in srgb, var(--text) 80%, var(--muted)); }
 .cards { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin: 0; padding: 0; list-style: none; }
-.cards li { display: flex; flex-direction: column; align-items: flex-start; padding: 20px 22px; background: var(--surface); border: 2px solid var(--border); border-bottom-width: 5px; border-radius: 20px; }
+.cards > li { display: flex; flex-direction: column; align-items: flex-start; padding: 20px 22px; background: var(--surface); border: 2px solid var(--border); border-bottom-width: 5px; border-radius: 20px; }
 .cards h3 { margin: 0 0 4px; font-size: 1.05rem; font-weight: 800; }
 .date { margin: 0 0 6px; font-size: 1.8rem; font-weight: 800; line-height: 1.15; }
 .dateApply { margin: 0; font-weight: 800; color: var(--accent-text); }

@@ -5,7 +5,7 @@ import Link from "next/link";
 import styles from "./login.module.css";
 import { useLang, useT } from "@/lib/i18n/client";
 import { LangSwitch } from "@/components/auth/LangSwitch";
-import { ADMISSION_YEAR, COACH, DEMO_LOGIN, DEMO_PASSWORD, EXAMS, SITE_INFO, SUPPORT_WHATSAPP } from "@/lib/site-info";
+import { ADMISSION_YEAR, COACH, LESSONS, DEMO_LOGIN, DEMO_PASSWORD, EXAMS, SITE_INFO, SUPPORT_WHATSAPP } from "@/lib/site-info";
 import { SupportButton } from "@/components/support/SupportButton";
 
 type PlanCard = { id: string; title: string; months: number; price: number };
@@ -59,6 +59,7 @@ export function LoginForm({ notice, stats, plans = [], canRegister }: { notice?:
       ? t("{a} тем и {b} задач с проверкой ответа, пробные тесты по предметам.", { a: nf(stats.topics), b: nf(stats.tasks) })
       : `${nf(stats.topics)} ${ruPlural(stats.topics, "тема", "темы", "тем")} ${t("и")} ${nf(stats.tasks)} ${ruPlural(stats.tasks, "задача", "задачи", "задач")} ${t("с проверкой ответа, пробные тесты по предметам.")}`
     : t("Темы, задачи с проверкой ответа и пробные тесты по предметам.");
+  const lessonsLine = t("Группа {g} учеников, {n} раза в неделю по {h} часа.", { g: LESSONS.group, n: LESSONS.perWeek, h: LESSONS.hours });
   const coachName = lang === "kk" ? COACH.name.kk : COACH.name.ru;
 
   return (
@@ -75,6 +76,7 @@ export function LoginForm({ notice, stats, plans = [], canRegister }: { notice?:
         {/* 1. первый экран */}
         <div className={styles.hero}>
           <section className={styles.intro} data-enter>
+            <p className={styles.badge}>{t("Для учеников {g} классов", { g: SITE_INFO.grades })}</p>
             <h1 className={styles.title}>{t("Подготовка к поступлению в БИЛ, НИШ и РФМШ")}</h1>
             <p className={styles.fact}>{factLine}</p>
             <div className={styles.heroActions}>
@@ -95,8 +97,8 @@ export function LoginForm({ notice, stats, plans = [], canRegister }: { notice?:
                 <p className={styles.coachRole}>{t("Работал в БИЛ в {a}–{b} годах", { a: SITE_INFO.yearsFrom, b: SITE_INFO.yearsTo })}</p>
               </div>
             </div>
-            {COACH.admitted !== null && (
-              <div className={styles.coachStat}><b>{nf(COACH.admitted)}</b><span>{t("учеников поступили после подготовки")}</span></div>
+            {COACH.admittedPercent !== null && (
+              <div className={styles.coachStat}><b>{COACH.admittedPercent}%</b><span>{t("учеников поступили в НИШ и БИЛ")}</span></div>
             )}
             {COACH.reviews.map((r) => (
               <figure key={r.author} className={styles.review}><blockquote>«{r.text}»</blockquote><figcaption>{r.author}</figcaption></figure>
@@ -131,8 +133,8 @@ export function LoginForm({ notice, stats, plans = [], canRegister }: { notice?:
         <section className={styles.block} aria-labelledby="price-h">
           <h2 id="price-h" className={styles.blockTitle}>{t("Форматы и цены")}</h2>
           <ul className={styles.cards}>
-            <li><h3>{t("Офлайн")}</h3><p className={styles.price}>{nf(SITE_INFO.offlinePrice)} ₸ <small>{t("в месяц")}</small></p><p className={styles.cardText}>{t("Занятия с преподавателем очно.")}</p><a className={styles.cardBtn} href={wa(t("Здравствуйте! Хочу записаться на офлайн-занятия."))} target="_blank" rel="noopener noreferrer">{t("Записаться")}</a></li>
-            <li><h3>{t("Онлайн")}</h3><p className={styles.price}>{nf(SITE_INFO.onlinePrice)} ₸ <small>{t("в месяц")}</small></p><p className={styles.cardText}>{t("Занятия с преподавателем онлайн.")}</p><a className={styles.cardBtn} href={wa(t("Здравствуйте! Хочу записаться на онлайн-занятия."))} target="_blank" rel="noopener noreferrer">{t("Записаться")}</a></li>
+            <li><h3>{t("Офлайн")}</h3><p className={styles.price}>{nf(SITE_INFO.offlinePrice)} ₸ <small>{t("в месяц")}</small></p><ul className={styles.facts}><li>{lessonsLine}</li><li>{t("Адрес: {a}", { a: lang === "kk" ? LESSONS.address.kk : LESSONS.address.ru })}</li><li>{t("Доступ к сайту входит в стоимость.")}</li></ul><a className={styles.cardBtn} href={wa(t("Здравствуйте! Хочу записаться на офлайн-занятия."))} target="_blank" rel="noopener noreferrer">{t("Записаться")}</a></li>
+            <li><h3>{t("Онлайн")}</h3><p className={styles.price}>{nf(SITE_INFO.onlinePrice)} ₸ <small>{t("в месяц")}</small></p><ul className={styles.facts}><li>{lessonsLine}</li><li>{t("Доступ к сайту входит в стоимость.")}</li></ul><a className={styles.cardBtn} href={wa(t("Здравствуйте! Хочу записаться на онлайн-занятия."))} target="_blank" rel="noopener noreferrer">{t("Записаться")}</a></li>
             {(plans.length ? plans : [{ id: "", title: t("Самостоятельное обучение"), months: 1, price: SITE_INFO.selfPriceFallback }]).map((p) => (
               <li key={p.id || "self"}>
                 <h3>{p.title}</h3>

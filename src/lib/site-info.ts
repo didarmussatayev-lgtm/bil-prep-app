@@ -7,17 +7,27 @@ export const SITE_INFO = {
   yearsTo: 2025,
   offlinePrice: 80000,
   onlinePrice: 60000,
-  selfPriceFallback: 20000,
+  selfPriceFallback: 10000,
+  /** для каких классов подготовка — плашка над заголовком */
+  grades: "5–6",
+} as const;
+
+/** Офлайн- и онлайн-занятия с тренером (доступ к сайту входит в стоимость). */
+export const LESSONS = {
+  perWeek: 3,
+  hours: "1,5",
+  group: "4–5",
+  address: { ru: "ул. Жумекена Нажимеденова, 4/1, Астана", kk: "Жұмекен Нәжімеденов көшесі, 4/1, Астана" },
 } as const;
 
 /**
- * Тренер — карточка на первом экране. Сюда только реальные данные: admitted (сколько учеников поступило) и reviews
- * (отзывы родителей, с их согласия) показываются, только когда заполнены.
+ * Тренер — карточка на первом экране. Сюда только реальные данные: admittedPercent (какая доля учеников поступила
+ * в НИШ и БИЛ) и reviews (отзывы родителей, с их согласия) показываются, только когда заполнены.
  */
 export const COACH = {
   name: { ru: "Алмат", kk: "Алмат" },
   photo: "/coach-almat.jpg",
-  admitted: null as number | null,
+  admittedPercent: 60 as number | null,
   reviews: [] as { text: string; author: string }[],
 };
 
