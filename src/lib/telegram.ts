@@ -91,6 +91,22 @@ export function queueHelpNotification(userId: string, login: string, item: HelpN
   pending.set(userId, entry);
 }
 
+// Сообщения учеников преподавателю: несколько подряд от одного ученика — одним сообщением (окно 20 секунд).
+const msgPending = new Map<string, { login: string; texts: string[]; timer: ReturnType<typeof setTimeout> }>();
+
+export function queueStudentMessageNotification(userId: string, login: string, text: string) {
+  if (!telegramConfigured()) return;
+  const cur = msgPending.get(userId);
+  if (cur) { cur.texts.push(text); return; }
+  const entry = { login, texts: [text], timer: setTimeout(() => {
+    msgPending.delete(userId);
+    const lines = entry.texts.slice(-5).map((x) => `«${esc(x.slice(0, 400))}»`).join("\n");
+    const link = process.env.APP_URL ? `\n\n${esc(process.env.APP_URL.replace(/\/$/, ""))}/admin/students/${userId}?tab=messages` : "";
+    void notifyAdmins(`💬 <b>${esc(entry.login)}</b> написал(а) преподавателю:\n${lines}${link}`);
+  }, BATCH_MS) };
+  msgPending.set(userId, entry);
+}
+
 // Достижения учеников: одним сообщением на ученика (окно 20 секунд).
 const achPending = new Map<string, { login: string; lines: string[]; timer: ReturnType<typeof setTimeout> }>();
 

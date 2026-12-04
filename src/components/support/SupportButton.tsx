@@ -9,7 +9,7 @@ export function SupportButton({ login }: { login?: string }) {
   const t = useT();
   const path = usePathname() ?? "";
   // на страницах закрепления и теста внизу есть панель номеров — кнопку поднимаем над ней
-  const raised = /\/(practice|test)\/[^/]+$/.test(path);
+  const raised = /\/(practice|test)\/[^/]+$/.test(path) || path === "/messages"; // в чате внизу поле ввода
   const text = login ? t("Здравствуйте! Мой логин на AlMath: {login}. Вопрос:", { login }) : t("Здравствуйте! У меня вопрос по AlMath.");
   const href = `https://wa.me/${SUPPORT_WHATSAPP.phone}?text=${encodeURIComponent(text)}`;
   return (

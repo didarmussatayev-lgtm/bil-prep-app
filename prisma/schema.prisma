@@ -51,6 +51,7 @@ model User {
   tariff         String? // «Офлайн», «Онлайн», «Самостоятельно», «Бесплатно»; пусто — берётся тариф последней оплаты
   // Когда ученик последний раз открывал «Уведомления» — всё, что опубликовано позже, считается непрочитанным
   notices        Notice[]
+  messages       Message[]
   noticesSeenAt  DateTime?       @map("notices_seen_at")
 
   payments     Payment[]
@@ -493,4 +494,20 @@ model Notice {
   @@index([createdAt])
   @@index([userId, createdAt])
   @@map("notices")
+}
+
+// Переписка ученика с преподавателем (одна ветка на ученика). readAt — когда прочитала другая сторона.
+model Message {
+  id          String    @id @default(cuid())
+  userId      String    @map("user_id") // ученик, с которым переписка
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fromStudent Boolean   @map("from_student")
+  body        String    @db.Text
+  link        String? // внутренняя ссылка (только в сообщениях преподавателя)
+  createdAt   DateTime  @default(now()) @map("created_at")
+  readAt      DateTime? @map("read_at")
+
+  @@index([userId, createdAt])
+  @@index([fromStudent, readAt])
+  @@map("messages")
 }

@@ -24,7 +24,7 @@ export default async function NotificationsPage() {
   return (
     <main className={ui.container}>
       <h1 className={ui.h1}>{t("Уведомления")}</h1>
-      <p className={ui.lead}>{t("Здесь появляется всё новое, что добавлено на сайт: темы, книги, пробные варианты, — и сообщения от преподавателя.")}</p>
+      <p className={ui.lead}>{t("Здесь появляется всё новое, что добавлено на сайт: темы, книги, пробные варианты.")}{" "}<Link href="/messages">{t("Переписка с преподавателем")} →</Link></p>
       {notices.length === 0 ? (
         <p className={ui.callout}>{t("Пока уведомлений нет.")}</p>
       ) : (
