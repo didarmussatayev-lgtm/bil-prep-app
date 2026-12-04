@@ -455,3 +455,11 @@ details[open] > .levelSummary::before, details[open] > .sectionSummary::before {
 .examBox[data-state="passed"] { border-color: var(--accent); background: var(--accent-soft); }
 .examTitle { margin: 0 0 6px; font-weight: 800; font-size: 1.05rem; }
 .examBox p { margin-top: 0; }
+
+/* главная: на компьютере шире и в две колонки (на телефоне — как раньше, одной колонкой) */
+.homeGrid { display: grid; grid-template-columns: minmax(0, 1fr); }
+.homeCol { min-width: 0; }
+@media (min-width: 1000px) {
+  .containerWide { max-width: 1160px; }
+  .homeGrid { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 0 24px; align-items: start; }
+}

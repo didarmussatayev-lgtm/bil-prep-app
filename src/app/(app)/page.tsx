@@ -29,7 +29,7 @@ export default async function HomePage() {
   const newMessages = user.role === "student" ? await unreadForStudent(user.id) : 0;
 
   return (
-    <main className={ui.container}>
+    <main className={`${ui.container} ${ui.containerWide}`}>
       <h1 className={ui.h1}>{t("Ваш прогресс")}</h1>
 
       {user.role === "student" && <ParentDataBanner userId={user.id} />}
@@ -48,6 +48,9 @@ export default async function HomePage() {
         </p>
       )}
 
+      {/* на компьютере — две колонки: слева прогресс и предметы, справа экзамены, серия и уровень */}
+      <div className={ui.homeGrid}>
+      <div className={ui.homeCol}>
       {p.topics === 0 ? (
         <p className={ui.callout}>{t("Учебные материалы пока не добавлены. Загляните позже.")}</p>
       ) : (
@@ -63,14 +66,17 @@ export default async function HomePage() {
         </section>
       )}
 
-      {user.role === "student" && <GamiSummary userId={user.id} />}
-
-      <WeakPlaces userId={user.id} />
-
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 12, margin: "0 0 20px" }}>
         <Link href="/bil" className={ui.btnLarge}>{t("Подготовка в БИЛ")}</Link>
         {hasGrade5 && <Link href="/bil/grade5" className={ui.btnLarge}>{grade5?.name}</Link>}
         {hasNis && <Link href="/nis" className={ui.btnLarge}>{t("Подготовка в НИШ")}</Link>}
+      </div>
+
+      <WeakPlaces userId={user.id} />
+      </div>
+      <div className={ui.homeCol}>
+      {user.role === "student" && <GamiSummary userId={user.id} />}
+      </div>
       </div>
       {user.role === "student" && (
         <p className={ui.muted}>

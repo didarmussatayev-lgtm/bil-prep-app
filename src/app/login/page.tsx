@@ -31,6 +31,7 @@ export default async function LoginPage({
     .then(([topics, tasks]) => ({ topics, tasks }))
     .catch(() => null);
   // цена самостоятельного обучения — из тарифов (то, что реально платит ученик)
-  const selfPrice = await listActivePlans().then((p) => (p.length === 1 ? p[0].price : null)).catch(() => null);
-  return <LoginForm notice={reason && NOTICES[reason] ? t(NOTICES[reason]) : undefined} stats={stats} selfPrice={selfPrice} canRegister={paywallEnabled()} />;
+  // тарифы доступа к сайту — те же, что в админке → «Оплаты» и в «Купить доступ»
+  const plans = await listActivePlans().then((ps) => ps.map((p) => ({ id: p.id, title: p.title, months: p.months, price: p.price }))).catch(() => []);
+  return <LoginForm notice={reason && NOTICES[reason] ? t(NOTICES[reason]) : undefined} stats={stats} plans={plans} canRegister={paywallEnabled()} />;
 }

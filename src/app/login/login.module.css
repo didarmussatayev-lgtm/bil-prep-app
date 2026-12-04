@@ -65,7 +65,8 @@
 .prices { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); margin: 0; padding: 0; list-style: none; }
 .prices li { padding: 22px; background: var(--surface); border: 2px solid var(--border); border-bottom-width: 5px; border-radius: 20px; }
 .prices h3 { margin: 0 0 4px; font-size: 1.1rem; font-weight: 800; }
-.price { margin: 0 0 8px; font-size: 1.9rem; font-weight: 800; line-height: 1.15; }
+.price { margin: 0 0 8px; font-size: 1.9rem; font-weight: 800; line-height: 1.15; white-space: nowrap; }
+.price small { font-size: 0.95rem; font-weight: 700; color: var(--muted); }
 .prices p:last-child { margin: 0; color: var(--muted); }
 .demoCreds { margin: 0 0 16px; font-size: 1.1rem; }
 .demoCreds b { padding: 2px 8px; font-family: ui-monospace, Menlo, Consolas, monospace; background: var(--surface-2); border-radius: 8px; }
