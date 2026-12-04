@@ -438,8 +438,16 @@ details[open] > .levelSummary::before, details[open] > .sectionSummary::before {
 .factUp { color: var(--ok); }
 .factDown { color: var(--bad); }
 
-/* совсем узкие экраны (320 px): аватар убираем, чтобы влезла кнопка «Выйти» */
-@media (max-width: 340px) { .whoInit { display: none; } .header { padding: 0 10px; } }
+/* узкие телефоны (до 400 px): в шапке ещё чат и колокольчик — аватар (смена пароля) убираем, он есть внизу главной */
+@media (max-width: 400px) {
+  .who { display: none; }
+  .header { padding: 0 10px; gap: 6px; }
+  .headerRight { gap: 2px; }
+  .headerRight .iconBtn { width: 32px; height: 32px; }
+  .headerRight .btnGhost { padding: 7px 8px; }
+}
+/* совсем узкие (320 px): ещё и поиск — ссылка на него внизу главной */
+@media (max-width: 340px) { .searchBtn { display: none; } }
 
 /* экзамен по книге (платные ученики) */
 .examBox { margin: 16px 0 0; padding: 18px 20px; background: var(--surface); border: 2px solid var(--border); border-bottom-width: 5px; border-radius: var(--radius); }
@@ -447,3 +455,11 @@ details[open] > .levelSummary::before, details[open] > .sectionSummary::before {
 .examBox[data-state="passed"] { border-color: var(--accent); background: var(--accent-soft); }
 .examTitle { margin: 0 0 6px; font-weight: 800; font-size: 1.05rem; }
 .examBox p { margin-top: 0; }
+
+/* главная: на компьютере шире и в две колонки (на телефоне — как раньше, одной колонкой) */
+.homeGrid { display: grid; grid-template-columns: minmax(0, 1fr); }
+.homeCol { min-width: 0; }
+@media (min-width: 1000px) {
+  .containerWide { max-width: 1160px; }
+  .homeGrid { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 0 24px; align-items: start; }
+}

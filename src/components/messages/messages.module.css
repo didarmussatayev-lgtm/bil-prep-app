@@ -1,0 +1,12 @@
+.thread { display: flex; flex-direction: column; gap: 10px; margin: 16px 0; padding: 0; list-style: none; }
+.msg { max-width: 85%; padding: 10px 14px; border-radius: 16px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.mine { align-self: flex-end; background: var(--accent-soft); border: 1.5px solid color-mix(in srgb, var(--accent) 40%, transparent); border-bottom-right-radius: 6px; }
+.theirs { align-self: flex-start; background: var(--surface); border: 1.5px solid var(--border); border-bottom-left-radius: 6px; }
+.meta { display: block; margin-top: 4px; font-size: 0.75rem; color: var(--muted); }
+.who { display: block; margin-bottom: 2px; font-size: 0.75rem; font-weight: 800; color: var(--blue-shade); }
+.link { display: inline-block; margin-top: 6px; font-weight: 800; }
+.form { position: sticky; bottom: 0; display: flex; gap: 8px; align-items: flex-end; padding: 10px 0 12px; background: var(--bg); }
+.form textarea { flex: 1; min-height: 48px; max-height: 160px; padding: 12px 14px; font: inherit; font-size: 16px; color: var(--text); background: var(--surface); border: 1.5px solid var(--border-strong); border-radius: 14px; resize: vertical; }
+.form textarea:focus { outline: none; border-color: var(--accent); }
+.form button { height: 48px; }
+.empty { color: var(--muted); }

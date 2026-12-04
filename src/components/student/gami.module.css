@@ -33,3 +33,22 @@
 .heroText { min-width: 0; flex: 1 1 220px; }
 .heroKicker { margin: 0 0 2px; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.9; }
 .heroTitle { margin: 0; font-size: 1.2rem; font-weight: 800; line-height: 1.25; }
+
+/* таймлайн экзаменов */
+.tl { padding: 14px 16px 6px; border-radius: var(--radius-sm); background: var(--accent-soft); }
+.tlHead { display: grid; gap: 2px; }
+.tlHead strong { font-size: 1.2rem; line-height: 1.2; }
+.tlTrack { position: relative; height: 104px; margin: 0 10px 0 6px; container-type: inline-size; }
+.tlLine { position: absolute; left: 0; right: 0; top: 34px; height: 4px; margin-top: -2px; border-radius: 4px; background: linear-gradient(90deg, var(--accent) 0, color-mix(in srgb, var(--accent) 35%, transparent) 100%); }
+.tlToday { position: absolute; left: 0; top: 34px; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: var(--surface); border: 3px solid var(--accent); }
+.tlToday span { position: absolute; top: 14px; left: -2px; font-size: 0.72rem; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.tlMark { position: absolute; top: 34px; width: 0; }
+.tlGap { position: absolute; bottom: 12px; transform: translateX(-50%); font-size: 0.72rem; font-weight: 700; color: var(--accent-text); white-space: nowrap; }
+.tlDot { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); border: 3px solid var(--surface); box-shadow: 0 0 0 2px var(--accent); }
+.tlLabel { position: absolute; left: 0; display: grid; transform: translateX(-50%); white-space: nowrap; text-align: center; font-size: 0.78rem; line-height: 1.25; color: var(--muted); }
+.tlLabel b { color: var(--text); font-size: 0.95rem; }
+.tlAbove .tlLabel { bottom: 14px; }
+.tlBelow .tlLabel { top: 14px; }
+.tlRight .tlLabel { transform: translateX(-100%); text-align: right; left: 10px; }
+.tlLeft .tlLabel { transform: none; text-align: left; left: -10px; }
+@media (max-width: 360px) { .tlToday span { display: none; } } /* на самых узких «Сегодня» наезжает на первый экзамен — остаётся точка */

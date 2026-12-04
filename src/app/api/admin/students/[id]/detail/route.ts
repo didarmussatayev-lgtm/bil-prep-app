@@ -126,6 +126,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
     })),
     practiceMistakes: practiceMistakes.map((r) => ({ taskId: r.task.id, number: r.task.number, topic: r.task.topic.title, question: plain(r.task.question), attempts: r.attempts, date: r.updatedAt })),
     testMistakes,
+    unreadMessages: await prisma.message.count({ where: { userId: id, fromStudent: true, readAt: null } }),
     help: helps.map((h) => ({ id: h.id, note: h.note, status: h.status, autoResolved: h.autoResolved, createdAt: h.createdAt, number: h.task.number, topic: h.task.topic.title, question: plain(h.task.question) })),
   });
 }

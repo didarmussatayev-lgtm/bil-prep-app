@@ -12,12 +12,7 @@ export async function GamiSummary({ userId, showLink = true }: { userId: string;
   const done = g.todayPoints >= g.goal;
   return (
     <section className={styles.panel} aria-label={t("Мой прогресс")}>
-      {g.exams.map((e) => (
-        <div key={e.id} className={`${styles.stat} ${styles.exam}`}>
-          <span className={styles.statNum}>{e.daysLeft === 0 ? t("Сегодня экзамен «{t}» — удачи!", { t: e.title }) : t("До экзамена «{t}»: {n} дн.", { t: e.title, n: e.daysLeft })}</span>
-          {e.daysLeft > 0 && e.topicsLeft > 0 && <span className={styles.statLbl}>{t("Осталось тем: {a}. Это около {b} в неделю.", { a: e.topicsLeft, b: e.topicsPerWeek })}</span>}
-        </div>
-      ))}
+      {g.exams.length > 0 && <ExamTimeline exams={g.exams} lang={lang} t={t} />}
 
       <div className={styles.row}>
         <div className={styles.stat}>
@@ -44,5 +39,45 @@ export async function GamiSummary({ userId, showLink = true }: { userId: string;
       </div>
       {showLink && <Link href="/achievements" className={ui.btnGhost}>🏆 {t("Мои достижения")}</Link>}
     </section>
+  );
+}
+
+type Exam = Awaited<ReturnType<typeof getSummary>>["exams"][number];
+
+/**
+ * Таймлайн экзаменов: «сегодня» → экзамены по порядку. Точки стоят на равных расстояниях (экзамены обычно близко друг к другу
+ * и далеко от сегодня — в масштабе подписи бы слиплись); над отрезком между экзаменами — сколько дней от предыдущего.
+ */
+function ExamTimeline({ exams, lang, t }: { exams: Exam[]; lang: string; t: Awaited<ReturnType<typeof getT>> }) {
+  const fmt = (key: string) => new Date(`${key}T00:00:00`).toLocaleDateString(lang === "kk" ? "kk-KZ" : "ru-RU", { day: "numeric", month: "short" });
+  const first = exams[0];
+  return (
+    <div className={styles.tl}>
+      <div className={styles.tlHead}>
+        <strong>{first.daysLeft === 0 ? t("Сегодня экзамен «{t}» — удачи!", { t: first.title }) : t("До экзамена «{t}»: {n} дн.", { t: first.title, n: first.daysLeft })}</strong>
+        {first.daysLeft > 0 && first.topicsLeft > 0 && <span className={styles.statLbl}>{t("Осталось тем: {a}. Это около {b} в неделю.", { a: first.topicsLeft, b: first.topicsPerWeek })}</span>}
+      </div>
+      <div className={styles.tlTrack} role="list" aria-label={t("Даты экзаменов")}>
+        <div className={styles.tlLine} aria-hidden="true" />
+        <div className={styles.tlToday} aria-hidden="true"><span>{t("Сегодня")}</span></div>
+        {exams.map((e, i) => {
+          const pos = ((i + 1) / exams.length) * 100;
+          const prev = i === 0 ? 0 : exams[i - 1].daysLeft;
+          const prevPos = (i / exams.length) * 100;
+          const align = i === exams.length - 1 ? styles.tlRight : "";
+          return (
+            <div key={e.id} role="listitem" className={`${styles.tlMark} ${styles.tlBelow} ${align}`} style={{ left: `${pos}%` }}>
+              <span className={styles.tlGap} style={{ left: `${-(pos - prevPos) / 2}cqw` }} aria-hidden="true">{t("{n} дн.", { n: e.daysLeft - prev })}</span>
+              <span className={styles.tlDot} aria-hidden="true" />
+              <span className={styles.tlLabel}>
+                <b>{e.title}</b>
+                <span>{fmt(e.date)}</span>
+                <span>{e.daysLeft === 0 ? t("сегодня") : t("{n} дн.", { n: e.daysLeft })}</span>
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
   );
 }

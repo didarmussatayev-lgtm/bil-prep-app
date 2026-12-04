@@ -9,7 +9,9 @@ import { LangSwitch } from "@/components/auth/LangSwitch";
 import { DEMO_LOGIN, DEMO_PASSWORD, EXAMS, SITE_INFO, SUPPORT_WHATSAPP } from "@/lib/site-info";
 import { SupportButton } from "@/components/support/SupportButton";
 
-export function LoginForm({ notice, stats, selfPrice, canRegister }: { notice?: string; stats?: { topics: number; tasks: number } | null; selfPrice?: number | null; canRegister?: boolean }) {
+type PlanCard = { id: string; title: string; months: number; price: number };
+
+export function LoginForm({ notice, stats, plans = [], canRegister }: { notice?: string; stats?: { topics: number; tasks: number } | null; plans?: PlanCard[]; canRegister?: boolean }) {
   const t = useT();
   const lang = useLang();
   const [login, setLogin] = useState("");
@@ -126,13 +128,18 @@ export function LoginForm({ notice, stats, selfPrice, canRegister }: { notice?: 
         <section className={styles.block} aria-labelledby="price-h">
           <h2 id="price-h" className={styles.blockTitle}>{t("Форматы и цены")}</h2>
           <ul className={styles.prices}>
-            <li><h3>{t("Офлайн")}</h3><p className={styles.price}>{t("{n} ₸ в месяц", { n: nf(SITE_INFO.offlinePrice) })}</p><p>{t("Занятия с преподавателем очно.")}</p><a className={styles.cardBtn} href={`https://wa.me/${SITE_INFO.phone.replace("+", "")}?text=${encodeURIComponent(t("Здравствуйте! Хочу записаться на офлайн-занятия."))}`} target="_blank" rel="noopener noreferrer">{t("Записаться")}</a></li>
-            <li><h3>{t("Онлайн")}</h3><p className={styles.price}>{t("{n} ₸ в месяц", { n: nf(SITE_INFO.onlinePrice) })}</p><p>{t("Занятия с преподавателем онлайн.")}</p><a className={styles.cardBtn} href={`https://wa.me/${SITE_INFO.phone.replace("+", "")}?text=${encodeURIComponent(t("Здравствуйте! Хочу записаться на онлайн-занятия."))}`} target="_blank" rel="noopener noreferrer">{t("Записаться")}</a></li>
-            <li><h3>{t("Самостоятельное обучение")}</h3><p className={styles.price}>{t("{n} ₸ в месяц", { n: nf(selfPrice ?? SITE_INFO.selfPriceFallback) })}</p><p>{t("Доступ к сайту: теория, задачи и тесты с правильными решениями и ответами.")}</p>
-              {canRegister
-                ? <Link className={styles.cardBtnPrimary} href="/register">{t("Купить доступ")}</Link>
-                : <a className={styles.cardBtnPrimary} href={`https://wa.me/${SITE_INFO.phone.replace("+", "")}?text=${encodeURIComponent(t("Здравствуйте! Хочу купить доступ к сайту."))}`} target="_blank" rel="noopener noreferrer">{t("Купить доступ")}</a>}
-            </li>
+            <li><h3>{t("Офлайн")}</h3><p className={styles.price}>{nf(SITE_INFO.offlinePrice)} ₸ <small>{t("в месяц")}</small></p><p>{t("Занятия с преподавателем очно.")}</p><a className={styles.cardBtn} href={`https://wa.me/${SITE_INFO.phone.replace("+", "")}?text=${encodeURIComponent(t("Здравствуйте! Хочу записаться на офлайн-занятия."))}`} target="_blank" rel="noopener noreferrer">{t("Записаться")}</a></li>
+            <li><h3>{t("Онлайн")}</h3><p className={styles.price}>{nf(SITE_INFO.onlinePrice)} ₸ <small>{t("в месяц")}</small></p><p>{t("Занятия с преподавателем онлайн.")}</p><a className={styles.cardBtn} href={`https://wa.me/${SITE_INFO.phone.replace("+", "")}?text=${encodeURIComponent(t("Здравствуйте! Хочу записаться на онлайн-занятия."))}`} target="_blank" rel="noopener noreferrer">{t("Записаться")}</a></li>
+            {(plans.length ? plans : [{ id: "", title: t("Самостоятельное обучение"), months: 1, price: SITE_INFO.selfPriceFallback }]).map((p) => (
+              <li key={p.id || "self"}>
+                <h3>{p.title}</h3>
+                <p className={styles.price}>{nf(p.price)} ₸ <small>{p.months === 1 ? t("в месяц") : t("за {m} мес.", { m: p.months })}</small></p>
+                <p>{t("Доступ к сайту: теория, задачи и тесты с правильными решениями и ответами.")}</p>
+                {canRegister
+                  ? <Link className={styles.cardBtnPrimary} href={p.id ? `/register?plan=${p.id}` : "/register"}>{t("Купить доступ")}</Link>
+                  : <a className={styles.cardBtnPrimary} href={`https://wa.me/${SITE_INFO.phone.replace("+", "")}?text=${encodeURIComponent(t("Здравствуйте! Хочу купить доступ к сайту: {p}.", { p: p.title }))}`} target="_blank" rel="noopener noreferrer">{t("Купить доступ")}</a>}
+              </li>
+            ))}
           </ul>
         </section>
 

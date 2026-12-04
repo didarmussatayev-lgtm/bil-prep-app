@@ -12,9 +12,9 @@ import { SupportButton } from "@/components/support/SupportButton";
 type Plan = { id: string; title: string; months: number; price: number };
 const fmt = (n: number) => n.toLocaleString("ru-RU");
 
-export function RegisterForm({ plans, phone, phoneView }: { plans: Plan[]; phone: string; phoneView: string }) {
+export function RegisterForm({ plans, initialPlan, phone, phoneView }: { plans: Plan[]; initialPlan?: string; phone: string; phoneView: string }) {
   const t = useT();
-  const [planId, setPlanId] = useState(plans[0]?.id ?? "");
+  const [planId, setPlanId] = useState(initialPlan ?? plans[0]?.id ?? "");
   const [login, setLogin] = useState("");
   const [password, setPassword] = useState("");
   const [parent, setParent] = useState(emptyParentDraft);
