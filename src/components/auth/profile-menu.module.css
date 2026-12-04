@@ -1,0 +1,22 @@
+.wrap { position: relative; }
+.btn { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; font: inherit; font-size: 0.95rem; font-weight: 800; color: var(--text); background: var(--surface); border: 2px solid var(--border); border-radius: 12px; cursor: pointer; }
+.btn:hover { background: var(--surface-2); }
+.btn:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.init { display: none; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; font-size: 0.85rem; text-transform: uppercase; color: var(--on-accent); background: var(--accent); }
+.caret { font-size: 0.75rem; }
+.menu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 40; width: min(280px, calc(100vw - 20px)); padding: 10px; background: var(--surface); border: 2px solid var(--border); border-radius: 16px; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12); }
+.who { margin: 2px 8px 8px; font-size: 0.9rem; font-weight: 700; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menu nav { display: grid; }
+.menu nav a { padding: 10px 10px; font-weight: 700; color: var(--text); text-decoration: none; border-radius: 10px; }
+.menu nav a:hover, .menu nav a:focus-visible { background: var(--surface-2); }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0; padding: 8px 10px 0; border-top: 2px solid var(--border); }
+.theme { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; color: var(--muted); background: transparent; border: 0; border-radius: 10px; cursor: pointer; }
+.theme:hover { background: var(--surface-2); }
+.logout { width: 100%; min-height: 42px; font: inherit; font-weight: 800; color: var(--bad); background: transparent; border: 2px solid var(--border); border-radius: 12px; cursor: pointer; }
+.logout:hover { background: var(--surface-2); }
+
+@media (max-width: 560px) {
+  .btn { padding: 0 8px; gap: 4px; }
+  .label { display: none; }
+  .init { display: inline-flex; }
+}

@@ -43,8 +43,9 @@ export default async function TopicPracticePage({
   const tasks = allTasks.filter((t) => !hasPendingFigure(parseFigures(t.imageParamsJson)));
   const results = await prisma.taskResult.findMany({
     where: { userId: user.id, taskId: { in: tasks.map((t) => t.id) }, correct: true },
-    select: { taskId: true },
+    select: { taskId: true, lastAnswer: true },
   });
+  const savedAnswers = Object.fromEntries(results.filter((r) => r.lastAnswer != null).map((r) => [r.taskId, r.lastAnswer]));
   const solved = new Set(results.map((r) => r.taskId));
   const helpRows = await prisma.helpRequest.findMany({
     where: { userId: user.id, status: "open", taskId: { in: tasks.map((t) => t.id) } },
@@ -53,7 +54,16 @@ export default async function TopicPracticePage({
   const flagged = new Set(helpRows.map((h) => h.taskId));
 
   const title = pick(topic.i18n, lang, "title", topic.title);
-  const row = flattenTopics(await getCourseTree(subject.id, user.id)).find((t) => t.id === topic.id);
+  const rows = flattenTopics(await getCourseTree(subject.id, user.id));
+  const idx = rows.findIndex((t) => t.id === topic.id);
+  const row = rows[idx];
+  // следующая тема курса — для кнопки после последней задачи
+  const nextRow = idx >= 0 ? rows[idx + 1] : undefined;
+  const next = nextRow
+    ? nextRow.locked
+      ? { title: nextRow.title, href: null, lockedNote: t("Откроется, когда пройдёте тест по этой теме не меньше чем на {p}%.", { p: TOPIC_PASS_PERCENT }) }
+      : { title: nextRow.title, href: `/bil/${slug}/learn/${nextRow.id}` }
+    : null;
   const testQuestions = Math.min(row?.testTotal ?? 0, TEST_CONFIG.topic.questions);
 
   return (
@@ -84,6 +94,8 @@ export default async function TopicPracticePage({
           tasks={tasks.map((t) => toPublicTask(t, lang))}
           solvedIds={tasks.filter((t) => solved.has(t.id)).map((t) => t.id)}
           flaggedIds={tasks.filter((t) => flagged.has(t.id)).map((t) => t.id)}
+          savedAnswers={savedAnswers}
+          next={next}
         />
       )}
 

@@ -153,6 +153,7 @@ export function TestRunner({
       {questions.map((q, i) => (
         <fieldset key={q.id} id={`q-${i + 1}`} className={ui.question} hidden={paged && i !== current}>
           <legend className={ui.questionNum}>{t("Вопрос {n}", { n: i + 1 })}</legend>
+          {q.noKk && <p className={ui.noKk}>{t("Перевода этой задачи на казахский пока нет — условие на русском.")}</p>}
           <TaskContent question={q.question} figures={q.figures} />
           {/* вопросы-картинки: варианты нарисованы в самом условии, ученик выбирает только букву */}
           {(q.options ?? []).length > 0 && (q.options ?? []).every((o) => !o.text.trim()) ? (

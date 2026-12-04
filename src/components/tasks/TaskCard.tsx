@@ -25,6 +25,18 @@ const splitItems = (raw: string): string[] =>
     .map((x) => x.trim())
     .filter(Boolean);
 
+/** Обратное к draftToAnswer: сохранённый ответ решённой задачи → значения полей (чтобы после перезахода ответ был виден). */
+function answerToDraft(answerType: NonNullable<PublicTask["answerType"]>, a: unknown): AnswerDraft {
+  if (!a || typeof a !== "object") return {};
+  const o = a as Record<string, unknown>;
+  const s = (v: unknown) => (v === undefined || v === null ? "" : String(v));
+  if (answerType === "sequence" || answerType === "set") return Array.isArray(o.items) ? { text: o.items.map(s).join(" ") } : {};
+  if (answerType === "text") return { text: s(o.text) };
+  if (answerType === "integer" || answerType === "decimal") return { value: s(o.value) };
+  if (answerType === "fraction") return { num: s(o.num), denom: s(o.denom) };
+  return { whole: s(o.whole), num: s(o.num), denom: s(o.denom) };
+}
+
 function draftToAnswer(answerType: NonNullable<PublicTask["answerType"]>, draft: AnswerDraft): Record<string, unknown> | null {
   if (answerType === "sequence" || answerType === "set") {
     const items = splitItems(draft.text ?? "");
@@ -56,16 +68,19 @@ export function TaskCard({
   flagged = false,
   onSolved,
   onFlagChange,
+  savedAnswer,
 }: {
   index: number;
   task: PublicTask;
   solved: boolean;
+  /** ответ, которым задача уже решена (показываем в поле) */
+  savedAnswer?: unknown;
   flagged?: boolean;
   onSolved?: () => void;
   onFlagChange?: (flagged: boolean) => void;
 }) {
   const t = useT();
-  const [draft, setDraft] = useState<AnswerDraft>({});
+  const [draft, setDraft] = useState<AnswerDraft>(() => (solved && savedAnswer && task.answerType ? answerToDraft(task.answerType, savedAnswer) : {}));
   const [status, setStatus] = useState<"idle" | "checking" | "correct" | "wrong">(solved ? "correct" : "idle");
   const [error, setError] = useState("");
   const [xp, setXp] = useState(0);
@@ -140,6 +155,7 @@ export function TaskCard({
         {status === "correct" && <span className={`${ui.badge} ${ui.badgeDone}`}>{t("Решена")}</span>}
       </div>
 
+      {task.noKk && <p className={ui.noKk}>{t("Перевода этой задачи на казахский пока нет — условие на русском.")}</p>}
       <TaskContent question={task.question} figures={task.figures} />
 
       {canAnswer ? (

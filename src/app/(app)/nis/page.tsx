@@ -11,9 +11,15 @@ export default async function NisPage() {
   const user = await requireUser();
   const t = await getT();
   const [subjects, access] = await Promise.all([listSubjects(), getAccess(user.id)]);
-  const items = await Promise.all(
-    subjects.filter((s) => NIS_SUBJECTS.includes(s.slug)).map(async (s) => ({ s, sum: summarize(await getCourseTree(s.id, user.id)) })),
+  // порядок — как в NIS_SUBJECTS (математика первой); «Комплексное пробное» (nis-today) — отдельным блоком ниже
+  const all = await Promise.all(
+    subjects
+      .filter((s) => NIS_SUBJECTS.includes(s.slug))
+      .sort((a, b) => NIS_SUBJECTS.indexOf(a.slug) - NIS_SUBJECTS.indexOf(b.slug))
+      .map(async (s) => ({ s, sum: summarize(await getCourseTree(s.id, user.id)) })),
   );
+  const items = all.filter((x) => x.s.slug !== "nis-today");
+  const mock = all.find((x) => x.s.slug === "nis-today" && x.sum.topics > 0);
 
   return (
     <main className={ui.container}>
@@ -37,6 +43,18 @@ export default async function NisPage() {
           ),
         )}
       </div>
+
+      {mock && (
+        <section aria-labelledby="mock-h">
+          <h2 id="mock-h" className={ui.h2}>{t("Комплексный пробник")}</h2>
+          <div className={ui.tiles}>
+            <Link href={`/bil/${mock.s.slug}`} className={ui.tile}>
+              <h3 className={ui.tileTitle}>{mock.s.name}</h3>
+              <p className={ui.tileMeta}>{t("Изучено тем: {a} из {b}", { a: mock.sum.learned, b: mock.sum.topics })}</p>
+            </Link>
+          </div>
+        </section>
+      )}
     </main>
   );
 }

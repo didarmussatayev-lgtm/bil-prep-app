@@ -1,6 +1,6 @@
 import "server-only";
 import { prisma } from "@/lib/prisma";
-import { sectionFilter, topicFilter } from "@/lib/student/access";
+import { getAccess, sectionFilter } from "@/lib/student/access";
 import { queueAchievementNotification } from "@/lib/telegram";
 import {
   ACHIEVEMENTS, BOOK_DONE, DAILY_GOAL, LEVEL_UP, NOTIFY_LEVELS, POINTS, TZ, XP, levelFromXp, type AchDef,
@@ -206,7 +206,12 @@ export async function getSummary(userId: string) {
     loadDays(userId),
     prisma.userAchievement.findMany({ where: { userId }, orderBy: { earnedAt: "desc" }, select: { key: true, earnedAt: true, seenAt: true } }),
     prisma.examTarget.findMany({ orderBy: { date: "asc" } }),
-    (async () => prisma.topic.count({ where: { hidden: false, AND: [await topicFilter(userId)], section: await sectionFilter(userId) } }))(),
+    // все темы открытых ученику книг (а не только уже открытые пошагово — иначе «осталось» было бы числом открытых тем);
+    // у демо — только его темы
+    (async () => {
+      const a = await getAccess(userId);
+      return prisma.topic.count({ where: { hidden: false, ...(a.topicIds ? { id: { in: a.topicIds } } : {}), section: await sectionFilter(userId) } });
+    })(),
     prisma.progress.count({ where: { userId, learnedAt: { not: null } } }),
   ]);
   const lv = levelFromXp(xp);
@@ -220,7 +225,7 @@ export async function getSummary(userId: string) {
     exams: exams
       .map((e) => ({ id: e.id, key: e.key, title: e.title, date: dayKey(e.date), daysLeft: diffDays(dayKey(e.date), today) }))
       .filter((e) => e.daysLeft >= 0)
-      .map((e) => ({ ...e, topicsLeft: left, topicsPerWeek: e.daysLeft > 0 ? Math.ceil((left / e.daysLeft) * 7 * 10) / 10 : left })),
+      .map((e) => ({ ...e, topicsTotal: topics, topicsLeft: left, topicsPerWeek: e.daysLeft > 0 ? Math.ceil((left / e.daysLeft) * 7 * 10) / 10 : left })),
   };
 }
 

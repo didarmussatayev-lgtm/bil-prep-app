@@ -14,7 +14,8 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const q = ((await searchParams).q ?? "").slice(0, 80);
   const needle = norm(q);
 
-  type Hit = { id: string; title: string; section: string; subject: string; slug: string; learned: boolean };
+  // rank: 0 — название темы начинается с запроса, 1 — содержит его, 2 — совпало только название раздела
+  type Hit = { id: string; title: string; section: string; subject: string; slug: string; learned: boolean; rank: number };
   const hits: Hit[] = [];
   if (needle.length >= 2) {
     const subjects = await listSubjects();
@@ -22,14 +23,14 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
     for (const { s, tree } of trees) {
       for (const sec of tree) {
         for (const tp of sec.topics) {
-          if (norm(tp.title).includes(needle) || norm(sec.title).includes(needle)) {
-            hits.push({ id: tp.id, title: tp.title, section: sec.title, subject: s.name, slug: s.slug, learned: tp.learned });
-          }
+          const title = norm(tp.title).replace(/^[\d.\s]+/, ""); // без номера «1.2 »
+          const rank = title.startsWith(needle) ? 0 : norm(tp.title).includes(needle) ? 1 : norm(sec.title).includes(needle) ? 2 : -1;
+          if (rank >= 0) hits.push({ id: tp.id, title: tp.title, section: sec.title, subject: s.name, slug: s.slug, learned: tp.learned, rank });
         }
       }
     }
   }
-  const shown = hits.slice(0, 60);
+  const shown = hits.sort((a, b) => a.rank - b.rank).slice(0, 60); // sort устойчивый: внутри ранга — порядок курса
 
   return (
     <main className={ui.container}>

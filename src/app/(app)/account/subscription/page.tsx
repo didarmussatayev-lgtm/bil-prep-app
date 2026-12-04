@@ -4,7 +4,8 @@ import { Breadcrumbs } from "@/components/student/Breadcrumbs";
 import { PayPanel } from "@/components/payments/PayPanel";
 import ui from "@/components/student/ui.module.css";
 import { requireUser } from "@/lib/auth/guards";
-import { getT } from "@/lib/i18n/server";
+import { getLang, getT } from "@/lib/i18n/server";
+import { planTitle } from "@/lib/payments/plan-title";
 import { prisma } from "@/lib/prisma";
 import { paywallEnabled } from "@/lib/payments/config";
 import { kaspiConfigured } from "@/lib/payments/kaspi";
@@ -17,6 +18,7 @@ export default async function SubscriptionPage() {
   const user = await requireUser();
   if (user.role === "admin") redirect("/admin/payments");
   const t = await getT();
+  const lang = await getLang();
   if (!paywallEnabled()) redirect("/");
 
   const [u, plans, history, pending] = await Promise.all([
@@ -42,7 +44,7 @@ export default async function SubscriptionPage() {
 
       {!u?.freeAccess && (
         <PayPanel
-          plans={plans.map((p) => ({ id: p.id, title: p.title, months: p.months, price: p.price }))}
+          plans={plans.map((p) => ({ id: p.id, title: planTitle(p, lang, t), months: p.months, price: p.price }))}
           auto={kaspiConfigured()}
           transfer={{ phone: KASPI_TRANSFER.phone, phoneView: KASPI_TRANSFER.phoneView, login: user.login }}
           resume={pending ? { id: pending.id, amount: pending.amount, claimed: !!pending.claimedAt } : null}

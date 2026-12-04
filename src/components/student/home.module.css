@@ -1,0 +1,53 @@
+/* главная кабинета: блок «Сегодня», задачи на разбор, курсы, правая колонка */
+.card { margin: 0 0 18px; padding: 20px 22px; background: var(--surface); border: 2px solid var(--border); border-bottom-width: 5px; border-radius: var(--radius); }
+
+.today { padding: 26px 28px; border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+.kicker { margin: 0 0 8px; font-size: 0.85rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent-text); }
+.todayTitle { margin: 0 0 10px; font-size: clamp(1.4rem, 3.2vw, 2rem); font-weight: 800; line-height: 1.15; }
+.sub { margin: 0 0 18px; font-size: 1rem; font-weight: 600; color: color-mix(in srgb, var(--text) 75%, var(--muted)); }
+.goalHead { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 6px; font-size: 0.95rem; font-weight: 800; }
+.bar { height: 12px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.barFill { height: 100%; border-radius: inherit; background: var(--accent); }
+.todayBtn { margin-top: 20px; }
+
+.help { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: var(--warn-soft); border-color: color-mix(in srgb, var(--warn) 40%, var(--border)); }
+.help h2 { margin: 0 0 2px; font-size: 1.15rem; }
+.help p { margin: 0; font-size: 0.95rem; color: color-mix(in srgb, var(--text) 80%, var(--muted)); }
+.more { font-weight: 800; color: var(--blue-shade); text-decoration: none; white-space: nowrap; }
+.more:hover { text-decoration: underline; }
+
+.h2 { margin: 26px 0 12px; font-size: 1.35rem; }
+.courses { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); margin: 0 0 18px; padding: 0; list-style: none; }
+.course { display: grid; gap: 8px; height: 100%; padding: 18px 20px; color: inherit; text-decoration: none; background: var(--surface); border: 2px solid var(--border); border-bottom-width: 5px; border-radius: var(--radius); }
+.course:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--border)); }
+.courseMain { border-color: var(--accent); }
+.course h3 { margin: 0; font-size: 1.2rem; }
+.course p { margin: 0; font-size: 0.95rem; color: color-mix(in srgb, var(--text) 78%, var(--muted)); }
+.mainTag { font-size: 0.85rem; font-weight: 800; color: var(--accent-text); }
+
+.side { display: grid; gap: 0; }
+.examLbl { margin: 0; font-weight: 800; color: color-mix(in srgb, var(--text) 78%, var(--muted)); }
+.examDays { margin: 4px 0 2px; font-size: 2.6rem; font-weight: 800; line-height: 1.1; color: var(--accent-text); }
+.examDate { margin: 0 0 12px; font-weight: 700; color: color-mix(in srgb, var(--text) 75%, var(--muted)); }
+.details summary { font-weight: 800; color: var(--blue-shade); text-decoration: underline; cursor: pointer; list-style: none; }
+.details summary::-webkit-details-marker { display: none; }
+.details ul { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.details li { display: flex; justify-content: space-between; gap: 10px; font-weight: 700; }
+.details li span { color: color-mix(in srgb, var(--text) 75%, var(--muted)); font-weight: 600; }
+.note { margin: 10px 0 0; font-size: 0.92rem; color: color-mix(in srgb, var(--text) 78%, var(--muted)); }
+
+.lvlHead { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 8px; font-weight: 800; }
+.lvlLink { display: block; color: inherit; text-decoration: none; }
+.lvlLink:hover .lvlHead strong { text-decoration: underline; }
+.warn { margin: 8px 0 0; font-weight: 700; color: var(--warn); }
+
+.parent h2 { margin: 0 0 4px; font-size: 1.05rem; }
+.parent p { margin: 0 0 12px; font-size: 0.95rem; color: color-mix(in srgb, var(--text) 78%, var(--muted)); }
+.access { margin: 0 0 18px; font-size: 0.95rem; font-weight: 700; color: color-mix(in srgb, var(--text) 75%, var(--muted)); }
+.access a { color: var(--blue-shade); }
+
+@media (max-width: 560px) {
+  .today { padding: 20px 18px; }
+  .todayBtn { width: 100%; }
+}
+.lvlHead span { white-space: nowrap; }

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getNextStep } from "@/lib/student/next-step";
 import { redirect } from "next/navigation";
 import ui from "@/components/student/ui.module.css";
 import styles from "@/components/notices/notices.module.css";
@@ -80,7 +81,10 @@ export default async function MyHelpPage() {
       <h1 className={ui.h1}>{t("Мои задачи на разбор")}</h1>
       <p className={ui.lead}>{t("Здесь задачи, которые вы отметили «Не смог решить». Они будут ждать вас здесь: вернитесь к ним, когда будете готовы, или обсудите с преподавателем на онлайн- или офлайн-занятии (если у вас такой тариф). Когда решите задачу сами, отметка снимется автоматически.")}</p>
       {open.length === 0 ? (
-        <p className={ui.callout}>{t("Сейчас задач на разбор нет. Если какая-то задача не получается — нажмите под ней «🙋 Не смог решить».")}</p>
+        <>
+  <p className={ui.callout}>{t("Сейчас задач на разбор нет. Если какая-то задача не получается — нажмите под ней «🙋 Не смог решить».")}</p>
+          <p><Link href={(await getNextStep(user.id))?.href ?? "/"} className={ui.btn}>{t("К задачам")} →</Link></p>
+        </>
       ) : (
         <>
           <h2 className={ui.h2} style={{ margin: "20px 0 8px" }}>{t("Ждут разбора: {n}", { n: open.length })}</h2>

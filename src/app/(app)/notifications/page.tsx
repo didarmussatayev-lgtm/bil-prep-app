@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getNextStep } from "@/lib/student/next-step";
 import ui from "@/components/student/ui.module.css";
 import styles from "@/components/notices/notices.module.css";
 import { requireUser } from "@/lib/auth/guards";
@@ -26,7 +27,10 @@ export default async function NotificationsPage() {
       <h1 className={ui.h1}>{t("Уведомления")}</h1>
       <p className={ui.lead}>{t("Здесь появляется всё новое, что добавлено на сайт: темы, книги, пробные варианты.")}{" "}<Link href="/messages">{t("Переписка с преподавателем")} →</Link></p>
       {notices.length === 0 ? (
-        <p className={ui.callout}>{t("Пока уведомлений нет.")}</p>
+        <>
+  <p className={ui.callout}>{t("Пока уведомлений нет.")}</p>
+          <p><Link href={(await getNextStep(user.id))?.href ?? "/"} className={ui.btn}>{t("К задачам")} →</Link></p>
+        </>
       ) : (
         <ul className={styles.list}>
           {notices.map((n) => {

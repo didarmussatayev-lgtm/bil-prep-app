@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { GamificationHost } from "@/components/student/GamificationHost";
-import { LogoutButton } from "@/components/auth/LogoutButton";
-import { LangSwitch } from "@/components/auth/LangSwitch";
-import { ThemeToggle } from "@/components/auth/ThemeToggle";
+import { ProfileMenu } from "@/components/auth/ProfileMenu";
+import { paywallEnabled } from "@/lib/payments/config";
 import { SessionWatcher } from "@/components/auth/SessionWatcher";
 import { NoticeBell } from "@/components/notices/NoticeBell";
 import { SupportButton } from "@/components/support/SupportButton";
@@ -22,15 +21,13 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <header className={ui.header}>
         <Link href="/" className={ui.brand}>AlMath</Link>
         <div className={ui.headerRight}>
-          <Link href="/search" className={`${ui.iconBtn} ${ui.searchBtn}`} aria-label={t("Поиск по темам")} title={t("Поиск по темам")}>
+          <Link href="/search" className={`${ui.iconBtn} ${ui.navLink} ${ui.searchBtn}`} aria-label={t("Поиск тем")} title={t("Поиск тем")}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+            <span className={ui.navText}>{t("Поиск тем")}</span>
           </Link>
           {user.role === "student" && <NoticeBell />}
           {user.role === "student" && <GamificationHost />}
-          <Link href="/account/password" className={ui.who} title={t("Смена пароля")}><span className={ui.whoInit} aria-hidden="true">{user.login.slice(0, 1)}</span><span className={ui.whoText}>{user.login}</span></Link>
-          <LangSwitch />
-          <ThemeToggle className={`${ui.iconBtn} ${ui.themeBtn}`} />
-          <LogoutButton className={ui.btnGhost} />
+          <ProfileMenu login={user.login} student={user.role === "student"} paywall={paywallEnabled()} />
         </div>
       </header>
       <SessionWatcher expiresAt={expiresAt.toISOString()} />
