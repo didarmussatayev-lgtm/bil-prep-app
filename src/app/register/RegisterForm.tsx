@@ -94,7 +94,7 @@ export function RegisterForm({ plans, initialPlan, phone, phoneView }: { plans: 
             <button className={styles.button} onClick={submit} disabled={busy || !ready}>
               {busy ? t("Отправляем…") : t("Я оплатил(а)")}
             </button>
-            <p className={styles.altLink}>{t("Уже есть аккаунт?")} <Link href="/login">{t("Войти")}</Link></p>
+            <p className={styles.altLink}>{t("Уже есть аккаунт?")} <Link href="/login#login">{t("Войти")}</Link></p>
           </section>
         </div>
       </div>
