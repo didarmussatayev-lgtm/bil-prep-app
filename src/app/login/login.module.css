@@ -6,6 +6,11 @@
 .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.1rem; color: var(--accent-text); }
 .brand::before { content: ""; width: 26px; height: 26px; border-radius: 9px; background: var(--accent); box-shadow: 0 3px 0 var(--accent-shade); }
 .loginBtn { min-height: 42px; padding: 0 18px; font: inherit; font-weight: 800; color: var(--blue-shade); background: var(--surface); border: 2px solid var(--border); border-radius: 12px; box-shadow: 0 3px 0 var(--border); cursor: pointer; }
+.pricesLink { display: inline-flex; align-items: center; min-height: 42px; padding: 0 6px; font-weight: 800; color: var(--blue-shade); text-decoration: none; border-radius: 10px; }
+.pricesLink:hover { text-decoration: underline; }
+.pricesLink:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.anchor { scroll-margin-top: 16px; }
+@media (max-width: 360px) { .top { gap: 6px; } .topRight { gap: 4px; } .brand { gap: 6px; font-size: 1rem; } .brand::before { width: 22px; height: 22px; } .loginBtn { padding: 0 10px; } }
 .loginBtn:active { transform: translateY(3px); box-shadow: none; }
 
 /* первый экран */

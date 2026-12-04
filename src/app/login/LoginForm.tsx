@@ -60,6 +60,15 @@ export function LoginForm({ notice, stats, plans = [], canRegister }: { notice?:
       : `${nf(stats.topics)} ${ruPlural(stats.topics, "тема", "темы", "тем")} ${t("и")} ${nf(stats.tasks)} ${ruPlural(stats.tasks, "задача", "задачи", "задач")} ${t("с проверкой ответа, пробные тесты по предметам.")}`
     : t("Темы, задачи с проверкой ответа и пробные тесты по предметам.");
   const lessonsLine = t("Группа {g} учеников, {n} раза в неделю по {h} часа.", { g: LESSONS.group, n: LESSONS.perWeek, h: LESSONS.hours });
+  // плавно к тарифам (без рывка для тех, кто отключил анимацию в системе)
+  const goPrices = (e: React.MouseEvent) => {
+    const el = document.getElementById("prices");
+    if (!el) return;
+    e.preventDefault();
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    history.replaceState(null, "", "#prices");
+  };
   const coachName = lang === "kk" ? COACH.name.kk : COACH.name.ru;
 
   return (
@@ -69,6 +78,7 @@ export function LoginForm({ notice, stats, plans = [], canRegister }: { notice?:
           <span className={styles.brand}>AlMath</span>
           <div className={styles.topRight}>
             <LangSwitch />
+            <a className={styles.pricesLink} href="#prices" onClick={goPrices}>{t("Цены")}</a>
             <button type="button" className={styles.loginBtn} onClick={openLogin}>{t("Войти")}</button>
           </div>
         </header>
@@ -130,7 +140,7 @@ export function LoginForm({ notice, stats, plans = [], canRegister }: { notice?:
         </section>
 
         {/* 4. цены */}
-        <section className={styles.block} aria-labelledby="price-h">
+        <section id="prices" className={`${styles.block} ${styles.anchor}`} aria-labelledby="price-h">
           <h2 id="price-h" className={styles.blockTitle}>{t("Форматы и цены")}</h2>
           <ul className={styles.cards}>
             <li><h3>{t("Офлайн")}</h3><p className={styles.price}>{nf(SITE_INFO.offlinePrice)} ₸ <small>{t("в месяц")}</small></p><ul className={styles.facts}><li>{lessonsLine}</li><li>{t("Адрес: {a}", { a: lang === "kk" ? LESSONS.address.kk : LESSONS.address.ru })}</li><li>{t("Доступ к сайту входит в стоимость.")}</li></ul><a className={styles.cardBtn} href={wa(t("Здравствуйте! Хочу записаться на офлайн-занятия."))} target="_blank" rel="noopener noreferrer">{t("Записаться")}</a></li>
