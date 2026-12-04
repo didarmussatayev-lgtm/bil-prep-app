@@ -1,4 +1,4 @@
-.chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; min-height: 38px; border-radius: 999px; border: 2px solid var(--border); background: var(--surface); color: #a35600; font-weight: 800; text-decoration: none; font-size: 0.875rem; font-weight: 600; white-space: nowrap; }
+.chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; min-height: 44px; border-radius: 999px; border: 2px solid var(--border); background: var(--surface); color: var(--warn); font-weight: 800; text-decoration: none; font-size: 0.875rem; font-weight: 600; white-space: nowrap; }
 .chip:hover { background: var(--accent-soft); }
 .overlay { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(10, 14, 30, 0.55); }
 .modal { width: 100%; max-width: 360px; text-align: center; padding: 28px 22px 22px; border-radius: 24px; background: var(--surface); box-shadow: var(--shadow-md); animation: pop 0.28s ease-out; }
@@ -26,7 +26,7 @@
 .achTitle { margin: 6px 0 2px; font-weight: 700; font-size: 0.95rem; }
 .achDesc { margin: 0; color: var(--muted); font-size: 0.8rem; }
 
-@media (max-width: 440px) { .chip { padding: 4px 8px; min-height: 34px; gap: 6px; font-size: 0.8rem; } }
+@media (max-width: 440px) { .chip { padding: 4px 8px; min-height: 44px; gap: 6px; font-size: 0.8rem; } }
 
 /* главная карточка «Продолжить» */
 .hero { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 0 0 20px; padding: 20px 22px; color: #fff; background: #0a6fa3; border-radius: var(--radius); box-shadow: 0 5px 0 #075278; }

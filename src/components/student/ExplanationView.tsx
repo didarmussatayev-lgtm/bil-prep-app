@@ -11,7 +11,7 @@ const CALLOUT_META: Record<CalloutKind, { icon: string; title: string; cls: stri
   tip: { icon: "💡", title: "Лайфхак", cls: ui.cTip },
   warn: { icon: "⚠️", title: "Осторожно, ловушка", cls: ui.cWarn },
   remember: { icon: "📌", title: "Запомни", cls: ui.cRemember },
-  check: { icon: "🎯", title: "Проверь себя", cls: ui.cCheck },
+  check: { icon: "🎯", title: "Проверьте себя", cls: ui.cCheck },
   fun: { icon: "✨", title: "Интересно", cls: ui.cFun },
   steps: { icon: "🪜", title: "Алгоритм", cls: ui.cSteps },
   example: { icon: "✏️", title: "Пример", cls: ui.cExample },

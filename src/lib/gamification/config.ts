@@ -6,6 +6,13 @@ export const TZ = "Asia/Almaty";
 export const DAILY_GOAL = 5;
 export const POINTS = { task: 1, topic: 5, test: 5 } as const;
 
+/** XP ученику показываем как «очки»: одна единица на весь кабинет (цель дня считается в задачах). */
+export function ptsText(n: number, lang: Lang) {
+  if (lang === "kk") return `${n} ұпай`;
+  const a = Math.abs(n) % 10, b = Math.abs(n) % 100;
+  return `${n} ${a === 1 && b !== 11 ? "очко" : a >= 2 && a <= 4 && (b < 12 || b > 14) ? "очка" : "очков"}`;
+}
+
 /** XP начисляется один раз за задачу / тему / попытку теста (см. XpEvent). */
 export const XP = {
   task: 10, // первое верное решение задачи
