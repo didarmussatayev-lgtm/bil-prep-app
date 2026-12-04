@@ -176,7 +176,7 @@ export async function LevelCard({ summary }: { summary: Summary }) {
           {summary.achievements.length > 0 ? t("Достижения: {b} из {c}", { b: summary.achievements.length, c: ACHIEVEMENTS.length }) : t("Достижений впереди: {c}", { c: ACHIEVEMENTS.length })}
         </p>
       </Link>
-      {summary.atRisk && <p className={s.warn}>{t("Позанимайся сегодня, чтобы не потерять серию!")}</p>}
+      {summary.atRisk && <p className={s.warn}>{t("Позанимайтесь сегодня, чтобы не потерять серию!")}</p>}
     </section>
   );
 }

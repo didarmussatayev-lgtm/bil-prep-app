@@ -28,7 +28,7 @@ export async function GamiSummary({ userId, showLink = true, minimal = false }: 
           </div>
         </div>}
       </div>
-      {g.atRisk && <p className={styles.warn}>{t("Позанимайся сегодня, чтобы не потерять серию!")}</p>}
+      {g.atRisk && <p className={styles.warn}>{t("Позанимайтесь сегодня, чтобы не потерять серию!")}</p>}
 
       <div>
         <div className={styles.row} style={{ justifyContent: "space-between" }}>
