@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import type { PublicTask } from "@/lib/content/types";
 import ui from "@/components/student/ui.module.css";
 import { TaskCard } from "./TaskCard";
@@ -21,10 +22,16 @@ export function PracticeRunner({
   tasks,
   solvedIds,
   flaggedIds,
+  savedAnswers = {},
+  next,
 }: {
   tasks: PublicTask[];
   solvedIds: string[];
   flaggedIds: string[];
+  /** ответы, которыми задачи уже решены: taskId → ответ */
+  savedAnswers?: Record<string, unknown>;
+  /** следующая тема курса: ссылка или пояснение, почему она ещё закрыта */
+  next?: { title: string; href: string | null; lockedNote?: string } | null;
 }) {
   const t = useT();
   const [current, setCurrent] = useState(0);
@@ -45,10 +52,15 @@ export function PracticeRunner({
     [total],
   );
 
-  // восстановить позицию из #hash
+  // восстановить позицию из #hash; без номера — открываем первую нерешённую задачу
   useEffect(() => {
     const n = parseInt(window.location.hash.slice(1), 10);
     if (Number.isFinite(n) && n >= 1 && n <= total) setCurrent(n - 1);
+    else {
+      const first = tasks.findIndex((x) => !solvedIds.includes(x.id));
+      if (first > 0) setCurrent(first);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [total]);
 
   // держим активный номер по центру ленты
@@ -101,9 +113,21 @@ export function PracticeRunner({
             flagged={flagged.has(task.id)}
             onSolved={() => markSolved(task.id)}
             onFlagChange={(on) => setFlag(task.id, on)}
+            savedAnswer={savedAnswers[task.id]}
           />
         </div>
       ))}
+
+      {current === total - 1 && next && (
+        <section className={ui.nextTopic} aria-label={t("Следующая тема")}>
+          <div>
+            <p className={ui.muted} style={{ margin: 0 }}>{t("Это последняя задача темы. Дальше:")}</p>
+            <p className={ui.nextTopicTitle}>{next.title}</p>
+            {next.lockedNote && <p className={ui.muted}>{next.lockedNote}</p>}
+          </div>
+          {next.href && <Link href={next.href} className={ui.btn}>{t("Следующая тема")} →</Link>}
+        </section>
+      )}
 
       <nav className={ui.navDock} aria-label={t("Номера задач")}>
         <div className={ui.navInner}>

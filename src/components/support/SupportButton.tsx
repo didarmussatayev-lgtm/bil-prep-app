@@ -11,10 +11,13 @@ import styles from "./support.module.css";
 export function SupportButton({ login, variant = "support" }: { login?: string; variant?: "support" | "enroll" }) {
   const t = useT();
   const path = usePathname() ?? "";
-  // на страницах закрепления и теста внизу есть панель номеров — кнопку поднимаем над ней
-  const raised = /\/(practice|test)\/[^/]+$/.test(path) || path === "/messages"; // в чате внизу поле ввода
+  // во время решения (закрепление, тест) кнопку не показываем — отвлекает и закрывает панель номеров;
+  // в чате внизу поле ввода — кнопку поднимаем над ним
+  const solving = /\/(practice|test)\/[^/]+$/.test(path);
+  const raised = path === "/messages";
   const text = login ? t("Здравствуйте! Мой логин на AlMath: {login}. Вопрос:", { login }) : t("Здравствуйте! У меня вопрос по AlMath.");
   const href = `https://wa.me/${SUPPORT_WHATSAPP.phone}?text=${encodeURIComponent(text)}`;
+  if (solving && variant === "support") return null;
   if (variant === "enroll") {
     const enroll = `https://wa.me/${SITE_INFO.phone.replace("+", "")}?text=${encodeURIComponent(t("Здравствуйте! Хочу узнать о подготовке."))}`;
     return (

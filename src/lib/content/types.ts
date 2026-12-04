@@ -34,6 +34,8 @@ export type PublicTask = {
   answerType: "integer" | "decimal" | "fraction" | "mixed" | "sequence" | "set" | "text" | null;
   /** Ноль, один или несколько рисунков к условию (см. docs/content-format.md — Task.figure может быть массивом). */
   figures: FigureSpec[];
+  /** Казахский режим, а перевода условия нет — показываем русский оригинал и прямо об этом пишем. */
+  noKk?: boolean;
 };
 
 const LETTERS = ["A", "B", "C", "D", "E", "F", "G"];
@@ -175,5 +177,6 @@ export function toPublicTask(row: {
         ? row.answerType
         : null,
     figures: parseFigures(pick(row.i18n, lang, "figure", row.imageParamsJson)),
+    ...(lang === "kk" && pick(row.i18n, lang, "question", "") === "" ? { noKk: true } : {}),
   };
 }

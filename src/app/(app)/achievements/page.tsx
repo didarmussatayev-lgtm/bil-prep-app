@@ -18,7 +18,7 @@ export default async function AchievementsPage() {
   return (
     <main className={ui.container}>
       <h1 className={ui.h1}>{t("Мои достижения")}</h1>
-      <GamiSummary userId={user.id} showLink={false} />
+      <GamiSummary userId={user.id} showLink={false} minimal />
       <h2 className={ui.h2}>{t("Все достижения")} · {t("Получено: {a} из {b}", { a: earned, b: ACHIEVEMENTS.length })}</h2>
       <ul className={styles.achGrid}>
         {ACHIEVEMENTS.map((a) => {
