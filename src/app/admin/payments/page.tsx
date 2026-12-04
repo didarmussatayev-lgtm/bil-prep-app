@@ -30,7 +30,7 @@ export default async function PaymentsPage() {
         {" "}Принято оплат: {(paidSum._sum.amount ?? 0).toLocaleString("ru-RU")} ₸ ({paidSum._count} платежей).
       </p>
       <PaymentsAdmin
-        plans={plans.map((p) => ({ id: p.id, title: p.title, months: p.months, price: p.price, active: p.active }))}
+        plans={plans.map((p) => ({ id: p.id, title: p.title, titleKk: p.titleKk ?? "", months: p.months, price: p.price, active: p.active }))}
         payments={payments.map((p) => ({
           id: p.id, login: p.user.login, amount: p.amount, months: p.months, method: p.method, status: p.status,
           note: p.note, createdAt: p.createdAt.toISOString(), claimed: !!p.claimedAt,

@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-type Plan = { id: string; title: string; months: number; price: number; active: boolean };
+type Plan = { id: string; title: string; titleKk: string; months: number; price: number; active: boolean };
 type Pay = { id: string; login: string; amount: number; months: number; method: string; status: string; note: string | null; createdAt: string; claimed: boolean };
 
 const STATUS: Record<string, [string, string]> = {
@@ -22,8 +22,8 @@ export function PaymentsAdmin({ plans, payments }: { plans: Plan[]; payments: Pa
   const [ok, setOk] = useState<string | null>(null);
   const [grant, setGrant] = useState({ login: "", months: "1", amount: "0" });
   const [free, setFree] = useState({ login: "", free: "no" });
-  const [fresh, setFresh] = useState({ title: "", months: "1", price: "" });
-  const [edit, setEdit] = useState<Record<string, { title: string; months: string; price: string }>>({});
+  const [fresh, setFresh] = useState({ title: "", titleKk: "", months: "1", price: "" });
+  const [edit, setEdit] = useState<Record<string, { title: string; titleKk: string; months: string; price: string }>>({});
 
   async function run(fn: () => Promise<string | null>, done?: string) {
     setErr(null); setOk(null);
@@ -58,16 +58,17 @@ export function PaymentsAdmin({ plans, payments }: { plans: Plan[]; payments: Pa
       <h2>Тарифы</h2>
       <div className="stack">
         {plans.map((p) => {
-          const e = edit[p.id] ?? { title: p.title, months: String(p.months), price: String(p.price) };
+          const e = edit[p.id] ?? { title: p.title, titleKk: p.titleKk, months: String(p.months), price: String(p.price) };
           const set = (k: string, v: string) => setEdit({ ...edit, [p.id]: { ...e, [k]: v } });
           return (
             <div key={p.id} className="card">
               <div className="row">
                 <input aria-label="Название" value={e.title} onChange={(x) => set("title", x.target.value)} style={{ width: 150 }} />
+                <input aria-label="Название по-казахски" placeholder="По-казахски" value={e.titleKk} onChange={(x) => set("titleKk", x.target.value)} style={{ width: 150 }} />
                 <input aria-label="Месяцев" inputMode="numeric" value={e.months} onChange={(x) => set("months", x.target.value)} style={{ width: 70 }} />
                 <input aria-label="Цена, ₸" inputMode="numeric" value={e.price} onChange={(x) => set("price", x.target.value)} style={{ width: 110 }} />
                 <span className="muted">₸</span>
-                <button className="primary sm" onClick={() => run(() => send(`/api/admin/plans/${p.id}`, "PATCH", { title: e.title, months: Number(e.months), price: Number(e.price) }), "Тариф сохранён")}>Сохранить</button>
+                <button className="primary sm" onClick={() => run(() => send(`/api/admin/plans/${p.id}`, "PATCH", { title: e.title, titleKk: e.titleKk, months: Number(e.months), price: Number(e.price) }), "Тариф сохранён")}>Сохранить</button>
                 <button className="sm" onClick={() => run(() => send(`/api/admin/plans/${p.id}`, "PATCH", { active: !p.active }))}>{p.active ? "Скрыть" : "Показать"}</button>
                 {!p.active && <span className="tag">скрыт</span>}
               </div>
@@ -77,9 +78,10 @@ export function PaymentsAdmin({ plans, payments }: { plans: Plan[]; payments: Pa
         <div className="card">
           <div className="row">
             <input placeholder="Название" value={fresh.title} onChange={(x) => setFresh({ ...fresh, title: x.target.value })} style={{ width: 150 }} />
+            <input placeholder="По-казахски" value={fresh.titleKk} onChange={(x) => setFresh({ ...fresh, titleKk: x.target.value })} style={{ width: 150 }} />
             <input placeholder="Мес." inputMode="numeric" value={fresh.months} onChange={(x) => setFresh({ ...fresh, months: x.target.value })} style={{ width: 70 }} />
             <input placeholder="Цена" inputMode="numeric" value={fresh.price} onChange={(x) => setFresh({ ...fresh, price: x.target.value })} style={{ width: 110 }} />
-            <button className="primary sm" onClick={() => run(() => send("/api/admin/plans", "POST", { title: fresh.title, months: Number(fresh.months), price: Number(fresh.price), active: true }), "Тариф добавлен")}>Добавить тариф</button>
+            <button className="primary sm" onClick={() => run(() => send("/api/admin/plans", "POST", { title: fresh.title, titleKk: fresh.titleKk, months: Number(fresh.months), price: Number(fresh.price), active: true }), "Тариф добавлен")}>Добавить тариф</button>
           </div>
         </div>
       </div>

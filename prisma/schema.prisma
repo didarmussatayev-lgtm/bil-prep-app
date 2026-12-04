@@ -434,9 +434,10 @@ enum PaymentMethod {
 // Тарифы: подписка на N месяцев за price тенге. Правятся в админке.
 model Plan {
   id     String  @id @default(cuid())
-  title  String
-  months Int
-  price  Int // тенге
+  title   String
+  titleKk String? // название по-казахски; пусто — берётся перевод из словаря или русское
+  months  Int
+  price   Int // тенге
   active Boolean @default(true)
   order  Int     @default(0)
 
