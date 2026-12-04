@@ -5,7 +5,7 @@ import Link from "next/link";
 import styles from "./login.module.css";
 import { useLang, useT } from "@/lib/i18n/client";
 import { LangSwitch } from "@/components/auth/LangSwitch";
-import { ADMISSION_YEAR, COACH, LESSONS, DEMO_LOGIN, DEMO_PASSWORD, EXAMS, SITE_INFO, SUPPORT_WHATSAPP } from "@/lib/site-info";
+import { ADMISSION_YEAR, COACH, LESSONS, DEMO_LOGIN, DEMO_PASSWORD, EXAMS, REVIEWS, SITE_INFO, SUPPORT_WHATSAPP } from "@/lib/site-info";
 import { SupportButton } from "@/components/support/SupportButton";
 
 type PlanCard = { id: string; title: string; months: number; price: number };
@@ -114,9 +114,6 @@ export function LoginForm({ notice, stats, plans = [], canRegister }: { notice?:
             {COACH.admittedPercent !== null && (
               <p className={styles.coachStat}><b>{COACH.admittedPercent}%</b> {t("учеников поступили в НИШ и БИЛ")}</p>
             )}
-            {COACH.reviews.map((r) => (
-              <figure key={r.author} className={styles.review}><blockquote>«{r.text}»</blockquote><figcaption>{r.author}</figcaption></figure>
-            ))}
           </aside>
         </div>
 
@@ -139,6 +136,24 @@ export function LoginForm({ notice, stats, plans = [], canRegister }: { notice?:
             })}
           </ul>
         </section>
+
+        {/* 2б. отзывы — перед ценами */}
+        {REVIEWS.length > 0 && (
+          <section className={styles.block} aria-labelledby="reviews-h">
+            <h2 id="reviews-h" className={styles.blockTitle}>{t("Отзывы родителей")}</h2>
+            <p className={styles.groupNote}>{t("Из 2ГИС. Длинные отзывы сокращены.")}</p>
+            <ul className={styles.reviews}>
+              {REVIEWS.map((r) => (
+                <li key={r.author}>
+                  <figure className={styles.review}>
+                    <blockquote lang={r.lang}>{r.text}{r.cut ? " …" : ""}</blockquote>
+                    <figcaption><b>{r.author}</b> · {lang === "kk" ? r.date.kk : r.date.ru}</figcaption>
+                  </figure>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         {/* 3. цены: занятия с тренером / только сайт */}
         <section id="prices" className={`${styles.block} ${styles.anchor}`} aria-labelledby="price-h">
