@@ -1,5 +1,5 @@
 .wrap { position: relative; }
-.btn { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; font: inherit; font-size: 0.95rem; font-weight: 800; color: var(--text); background: var(--surface); border: 2px solid var(--border); border-radius: 12px; cursor: pointer; }
+.btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; font: inherit; font-size: 0.95rem; font-weight: 800; color: var(--text); background: var(--surface); border: 2px solid var(--border); border-radius: 12px; cursor: pointer; }
 .btn:hover { background: var(--surface-2); }
 .btn:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 .init { display: none; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; font-size: 0.85rem; text-transform: uppercase; color: var(--on-accent); background: var(--accent); }

@@ -7,7 +7,7 @@ import { hasParentData } from "@/lib/parents";
 import { paywallEnabled } from "@/lib/payments/config";
 import { MINUTES_PER_TASK, getNextStep, type CourseKey } from "@/lib/student/next-step";
 import { NIS_SUBJECTS, STANDALONE_SUBJECTS } from "@/lib/student/nav";
-import { flattenTopics, getCourseTree, listSubjects } from "@/lib/student/progress";
+import { flattenTopics, getCourseTree, listSubjects, summarize } from "@/lib/student/progress";
 import ui from "./ui.module.css";
 import s from "./home.module.css";
 
@@ -46,7 +46,7 @@ export async function TodayCard({ userId, summary }: { userId: string; summary: 
         <span>{pct >= 100 ? t("Цель дня выполнена!") : t("Цель дня")}</span>
         <span>{t("{a} из {b} очков", { a: Math.min(summary.todayPoints, summary.goal), b: summary.goal })}</span>
       </div>
-      <div className={s.bar} role="progressbar" aria-label={t("Цель дня")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
+      <div className={s.bar} role="progressbar" aria-label={t("Цель дня")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-valuetext={t("{a} из {b} очков", { a: Math.min(summary.todayPoints, summary.goal), b: summary.goal })}>
         <div className={s.barFill} style={{ width: `${pct}%` }} />
       </div>
       <p className={s.note}>{t("Задача — 1 очко, тема и тест — по 5.")}</p>
@@ -61,8 +61,8 @@ export async function HelpCard({ userId }: { userId: string }) {
   return (
     <section className={`${s.card} ${s.help}`}>
       <div>
-        <h2>{t("Задачи на разбор: {n}", { n })}</h2>
-        <p>{t("Сюда попадают задачи с отметкой «Не смог решить»")}</p>
+        <h2>{t("Задачи на разбор")} {n > 0 && <span className={s.count}>{n}</span>}</h2>
+        <p>{n > 0 ? t("Вернитесь к ним, когда будете готовы, или разберите с преподавателем.") : t("Сюда попадают задачи с отметкой «Не смог решить»")}</p>
       </div>
       <Link href="/account/help" className={s.more}>{t("Открыть")} →</Link>
     </section>
@@ -80,7 +80,7 @@ export async function CourseCards({ userId }: { userId: string }) {
   const cards = (
     await Promise.all(
       groups.map(async (g) => {
-        let sections = 0, topics = 0, learned = 0;
+        let sections = 0, topics = 0, learned = 0, units = 0, done = 0;
         const names: string[] = [];
         for (const slug of g.slugs) {
           const sub = subjects.find((x) => x.slug === slug)!;
@@ -90,20 +90,24 @@ export async function CourseCards({ userId }: { userId: string }) {
           const rows = flattenTopics(tree);
           topics += rows.length;
           learned += rows.filter((r) => r.learned).length;
+          const sum = summarize(tree); // тот же % курса, что на страницах предметов: темы + решённые задачи
+          units += sum.topics + sum.tasks;
+          done += sum.learned + sum.solved;
           names.push(sub.name.replace(/\s*\([^)]*\)\s*$/, ""));
         }
-        return { ...g, sections, topics, learned, names };
+        return { ...g, sections, topics, learned, names, pct: units ? Math.round((done / units) * 100) : 0 };
       }),
     )
   ).filter((c) => c.topics > 0);
   if (cards.length === 0) return <p className={ui.callout}>{t("Учебные материалы пока не добавлены. Загляните позже.")}</p>;
-  const main = step?.course ?? cards[0].key;
+  const single = cards.length === 1;
+  const main = single ? null : (step?.course ?? cards[0].key);
   return (
     <section aria-labelledby="courses-h">
       <h2 id="courses-h" className={s.h2}>{t("Мои курсы")}</h2>
-      <ul className={s.courses}>
+      <ul className={`${s.courses} ${single ? s.coursesOne : ""}`}>
         {cards.map((c) => {
-          const pct = c.topics ? Math.round((c.learned / c.topics) * 100) : 0;
+          const pct = c.pct;
           const what = c.key === "nis"
             ? lang === "kk" ? t("{n} бөлім", { n: c.sections }) : `${c.sections} ${ruPlural(c.sections, "раздел", "раздела", "разделов")}`
             : c.key === "bil" ? c.names.join(", ") : "";
@@ -111,7 +115,7 @@ export async function CourseCards({ userId }: { userId: string }) {
             <li key={c.key}>
               <Link href={c.href} className={`${s.course} ${c.key === main ? s.courseMain : ""}`}>
                 <h3>{courseName(c.key, t)}</h3>
-                <p>{what ? `${what} · ` : ""}{t("тем: {a} из {b}", { a: c.learned, b: c.topics })}</p>
+                <p>{what ? `${what} · ` : ""}{t("пройдено {p}% · тем изучено: {a} из {b}", { p: pct, a: c.learned, b: c.topics })}</p>
                 <div className={s.bar} role="progressbar" aria-label={t("Прогресс курса {c}", { c: courseName(c.key, t) })} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
                   <div className={s.barFill} style={{ width: `${pct}%` }} />
                 </div>
@@ -139,7 +143,7 @@ export async function ExamCard({ summary }: { summary: Summary }) {
       <p className={s.examDate}>{fmt(first.date)}</p>
       {rest.length > 0 && (
         <details className={s.details}>
-          <summary>{rest.map((e) => t(e.title)).join(t(" и "))} →</summary>
+          <summary>{t("Другие экзамены")}: {rest.map((e) => t(e.title)).join(", ")}</summary>
           <ul>
             {rest.map((e) => <li key={e.id}>{t(e.title)} <span>{fmt(e.date)} · {days(e.daysLeft)}</span></li>)}
           </ul>
@@ -166,7 +170,11 @@ export async function LevelCard({ summary }: { summary: Summary }) {
         <div className={s.bar} role="progressbar" aria-label={t("До следующего уровня")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
           <div className={s.barFill} style={{ width: `${pct}%` }} />
         </div>
-        <p className={s.note}>{t("Дней подряд: {a} · Достижения: {b} из {c}", { a: summary.streak, b: summary.achievements.length, c: ACHIEVEMENTS.length })}</p>
+        <p className={s.note}>
+          {summary.streak > 0 ? t("Дней подряд: {n}", { n: summary.streak }) : t("Позанимайтесь сегодня — начнётся серия дней")}
+          {" · "}
+          {summary.achievements.length > 0 ? t("Достижения: {b} из {c}", { b: summary.achievements.length, c: ACHIEVEMENTS.length }) : t("Достижений впереди: {c}", { c: ACHIEVEMENTS.length })}
+        </p>
       </Link>
       {summary.atRisk && <p className={s.warn}>{t("Позанимайся сегодня, чтобы не потерять серию!")}</p>}
     </section>
