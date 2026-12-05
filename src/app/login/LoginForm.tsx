@@ -62,7 +62,10 @@ export function LoginForm({ notice, stats, plans = [], canRegister }: { notice?:
     : null;
   // первый экран: сайт и самостоятельные занятия — главное предложение
   const sitePlans = plans.length ? plans : [{ id: "", title: t("Самостоятельное обучение"), months: 1, price: SITE_INFO.selfPriceFallback }];
-  const minPrice = Math.min(...sitePlans.map((p) => p.price));
+  const cheapest = sitePlans.reduce((a, b) => (b.price < a.price ? b : a));
+  const minPrice = cheapest.price;
+  // цена и кнопка на первом экране ведут на покупку: сразу на оформление с самым дешёвым тарифом
+  const buyHref = cheapest.id ? `/register?plan=${cheapest.id}` : "/register";
   const heroSite = stats
     ? lang === "kk"
       ? t("На сайте {a} тем, {b} задач и пробные тесты — с проверкой ответа и разборами.", { a: nf(stats.topics), b: nf(stats.tasks) })
@@ -105,11 +108,15 @@ export function LoginForm({ notice, stats, plans = [], canRegister }: { notice?:
             <p className={styles.offer}>
               {t("Для учеников {g} классов.", { g: SITE_INFO.grades })} {heroSite} {t("Ребёнок занимается сам, в своём темпе.")}
             </p>
-            <p className={styles.heroPrice}>{t("от {p} ₸ в месяц", { p: nf(minPrice) })}</p>
+            <p className={styles.heroPrice}>
+              {canRegister
+                ? <Link href={buyHref}>{t("от {p} ₸ в месяц", { p: nf(minPrice) })}</Link>
+                : <a href={wa(t("Здравствуйте! Хочу купить доступ к сайту: {p}.", { p: cheapest.title }))} target="_blank" rel="noopener noreferrer">{t("от {p} ₸ в месяц", { p: nf(minPrice) })}</a>}
+            </p>
             <div className={styles.heroActions}>
               {canRegister
-                ? <Link className={styles.buttonLink} href="/register">{t("Купить доступ к сайту")}</Link>
-                : <a className={styles.buttonLink} href="#prices" onClick={goTo("prices")}>{t("Купить доступ к сайту")}</a>}
+                ? <Link className={styles.buttonLink} href={buyHref}>{t("Купить доступ к сайту")}</Link>
+                : <a className={styles.buttonLink} href={wa(t("Здравствуйте! Хочу купить доступ к сайту: {p}.", { p: cheapest.title }))} target="_blank" rel="noopener noreferrer"><WaIcon />{t("Купить доступ к сайту")}</a>}
               <a className={styles.buttonGhostLink} href="#demo" onClick={goTo("demo")}>{t("Посмотреть сайт бесплатно")}</a>
             </div>
             <p className={styles.note}>{t("Нужен тренер?")} <a className={styles.inlineLink} href="#coach" onClick={goTo("coach")}>{t("Группы в Астане и онлайн")}</a></p>
