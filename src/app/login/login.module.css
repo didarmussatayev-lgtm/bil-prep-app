@@ -57,6 +57,7 @@
 @media (min-width: 900px) { .hero { grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.8fr); gap: 56px; align-items: center; padding: 56px 0 24px; } }
 .title { margin: 0 0 18px; font-family: var(--serif); font-size: clamp(2.1rem, 5.2vw, 3.6rem); font-weight: 700; line-height: 1.08; letter-spacing: -0.01em; text-wrap: balance; }
 .offer { max-width: 46ch; margin: 0 0 28px; font-size: clamp(1.1rem, 2vw, 1.3rem); line-height: 1.5; color: var(--text); text-wrap: pretty; }
+.heroPrice { margin: -10px 0 22px; font-family: var(--serif); font-size: clamp(1.6rem, 3.4vw, 2.1rem); font-weight: 700; color: var(--accent-text); }
 .heroActions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
 .note { margin: 6px 0 0; font-size: 1rem; line-height: 1.5; color: var(--muted); }
 .inlineLink { display: inline-flex; align-items: center; min-height: 44px; padding: 0; font: inherit; font-weight: 600; color: var(--link); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
@@ -100,11 +101,8 @@
 .rowMain h4 { margin: 0 0 2px; font-size: 1.05rem; font-weight: 600; }
 .rowPrice { margin: 0; font-family: var(--serif); font-size: 1.4rem; font-weight: 700; white-space: nowrap; }
 .rowPrice small { font-family: "Golos Text", system-ui, sans-serif; font-size: 0.95rem; font-weight: 400; color: var(--muted); }
-.rows .cardBtn { margin-top: 0; min-height: 44px; }
-@media (max-width: 640px) {
-  .rows > li { grid-template-columns: minmax(0, 1fr) auto; }
-  .rowMain { grid-column: 1 / -1; }
-}
+.rows > li { grid-template-columns: minmax(0, 1fr) auto; }
+@media (max-width: 480px) { .rows > li { grid-template-columns: minmax(0, 1fr); } }
 
 .demo { display: grid; align-items: center; gap: 24px 40px; padding: 28px; background: var(--surface-2); border-radius: 16px; }
 @media (min-width: 860px) { .demo { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); padding: 36px; } }
@@ -140,9 +138,11 @@
 .buttonGhostLink, .cardBtn { color: var(--text); background: var(--surface); border: 1px solid var(--text); }
 .buttonGhostLink:hover, .cardBtn:hover { background: var(--surface-2); }
 .cardBtn { min-height: 48px; margin-top: 18px; padding: 0 20px; }
+.cardBtnMain { color: var(--on-accent); background: var(--accent); border-color: var(--accent); }
+.cardBtnMain:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
 .buttonLink:disabled, .buttonGhostLink:disabled { opacity: 0.7; cursor: wait; }
 .buttonLink:focus-visible, .buttonGhostLink:focus-visible, .loginBtn:focus-visible, .cardBtn:focus-visible, .pricesLink:focus-visible, .inlineLink:focus-visible, .footer a:focus-visible, .phone a:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
-@media (max-width: 560px) { .heroActions > *, .actions > *, .groupCta > .buttonLink { flex: 1 1 100%; } .demoText .buttonLink { width: 100%; } }
+@media (max-width: 560px) { .heroActions > *, .actions > *, .groupCta > a { flex: 1 1 100%; } .demoText .buttonLink { width: 100%; } }
 
 /* окно входа */
 .dialog { width: min(440px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; color: var(--text); background: transparent; border: 0; }

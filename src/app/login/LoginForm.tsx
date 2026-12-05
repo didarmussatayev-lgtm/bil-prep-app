@@ -60,6 +60,14 @@ export function LoginForm({ notice, stats, plans = [], canRegister }: { notice?:
       ? t("На сайте {a} тем и {b} задач с проверкой ответа и разборами.", { a: nf(stats.topics), b: nf(stats.tasks) })
       : `${t("На сайте")} ${nf(stats.topics)} ${ruPlural(stats.topics, "тема", "темы", "тем")} ${t("и")} ${nf(stats.tasks)} ${ruPlural(stats.tasks, "задача", "задачи", "задач")} ${t("с проверкой ответа и разборами.")}`
     : null;
+  // первый экран: сайт и самостоятельные занятия — главное предложение
+  const sitePlans = plans.length ? plans : [{ id: "", title: t("Самостоятельное обучение"), months: 1, price: SITE_INFO.selfPriceFallback }];
+  const minPrice = Math.min(...sitePlans.map((p) => p.price));
+  const heroSite = stats
+    ? lang === "kk"
+      ? t("На сайте {a} тем, {b} задач и пробные тесты — с проверкой ответа и разборами.", { a: nf(stats.topics), b: nf(stats.tasks) })
+      : `На сайте ${nf(stats.topics)} ${ruPlural(stats.topics, "тема", "темы", "тем")}, ${nf(stats.tasks)} ${ruPlural(stats.tasks, "задача", "задачи", "задач")} и пробные тесты — с проверкой ответа и разборами.`
+    : t("На сайте — теория, задачи и пробные тесты с проверкой ответа и разборами.");
   const lessonsLine = t("Группа {g} учеников, {n} раза в неделю по {h} часа.", { g: LESSONS.group, n: LESSONS.perWeek, h: LESSONS.hours });
   const address = lang === "kk" ? LESSONS.address.kk : LESSONS.address.ru;
   // плавно к тарифам (без рывка для тех, кто отключил анимацию в системе)
@@ -95,13 +103,16 @@ export function LoginForm({ notice, stats, plans = [], canRegister }: { notice?:
           <section className={styles.intro}>
             <h1 className={styles.title}>{t("Подготовка к поступлению в БИЛ, НИШ и РФМШ")}</h1>
             <p className={styles.offer}>
-              {t("Для учеников {g} классов.", { g: SITE_INFO.grades })}{" "}
-              {t("Занятия в группах по {g} человек, {n} раза в неделю по {h} часа — в Астане или онлайн.", { g: LESSONS.group, n: LESSONS.perWeek, h: LESSONS.hours })}
+              {t("Для учеников {g} классов.", { g: SITE_INFO.grades })} {heroSite} {t("Ребёнок занимается сам, в своём темпе.")}
             </p>
+            <p className={styles.heroPrice}>{t("от {p} ₸ в месяц", { p: nf(minPrice) })}</p>
             <div className={styles.heroActions}>
-              <a className={styles.buttonLink} href={wa(t("Здравствуйте! Хочу записаться на занятия."))} target="_blank" rel="noopener noreferrer"><WaIcon />{t("Записаться в WhatsApp")}</a>
-              <a className={styles.buttonGhostLink} href="#demo" onClick={goTo("demo")}>{t("Посмотреть сайт")}</a>
+              {canRegister
+                ? <Link className={styles.buttonLink} href="/register">{t("Купить доступ к сайту")}</Link>
+                : <a className={styles.buttonLink} href="#prices" onClick={goTo("prices")}>{t("Купить доступ к сайту")}</a>}
+              <a className={styles.buttonGhostLink} href="#demo" onClick={goTo("demo")}>{t("Посмотреть сайт бесплатно")}</a>
             </div>
+            <p className={styles.note}>{t("Нужен тренер?")} <a className={styles.inlineLink} href="#coach" onClick={goTo("coach")}>{t("Группы в Астане и онлайн")}</a></p>
             <p className={styles.note}>{t("Уже учитесь?")} <button type="button" className={styles.inlineLink} onClick={openLogin}>{t("Войти в кабинет")}</button></p>
           </section>
 
@@ -161,41 +172,37 @@ export function LoginForm({ notice, stats, plans = [], canRegister }: { notice?:
         <section id="prices" className={`${styles.block} ${styles.anchor}`} aria-labelledby="price-h">
           <h2 id="price-h" className={styles.blockTitle}>{t("Форматы и цены")}</h2>
 
-          <h3 className={styles.group}>{t("Занятия с тренером")}</h3>
-          <p className={styles.groupNote}>{lessonsLine} {t("Доступ к сайту входит в стоимость.")}</p>
+          <h3 className={styles.group}>{t("Самостоятельно на сайте")}</h3>
+          <p className={styles.groupNote}>{t("Теория, задачи и пробные тесты с ответами и разборами — ученик занимается сам, в своём темпе.")}</p>
           <ul className={styles.cards}>
-            <li>
-              <h4>{t("Офлайн")}</h4>
-              <p className={styles.price}>{nf(SITE_INFO.offlinePrice)} ₸ <small>{t("в месяц")}</small></p>
-              <p className={styles.cardText}>{t("Адрес: {a}", { a: address })}</p>
-            </li>
-            <li>
-              <h4>{t("Онлайн")}</h4>
-              <p className={styles.price}>{nf(SITE_INFO.onlinePrice)} ₸ <small>{t("в месяц")}</small></p>
-              <p className={styles.cardText}>{t("Те же занятия по видеосвязи, из дома.")}</p>
-            </li>
-          </ul>
-          <div className={styles.groupCta}>
-            <a className={styles.buttonLink} href={wa(t("Здравствуйте! Хочу записаться на занятия."))} target="_blank" rel="noopener noreferrer"><WaIcon />{t("Записаться в WhatsApp")}</a>
-            <span className={styles.note}>{t("Напишите, какой формат удобнее, — ответим и подберём группу.")}</span>
-          </div>
-
-          <h3 className={styles.group}>{t("Только сайт")}</h3>
-          <p className={styles.groupNote}>{t("Теория, задачи и тесты с ответами и разборами — ученик занимается сам, в своём темпе.")}</p>
-          <ul className={styles.rows}>
-            {(plans.length ? plans : [{ id: "", title: t("Самостоятельное обучение"), months: 1, price: SITE_INFO.selfPriceFallback }]).map((p) => (
+            {sitePlans.map((p) => (
               <li key={p.id || "self"}>
-                <div className={styles.rowMain}>
-                  <h4>{planTitle(p.title)}</h4>
-                  <p className={styles.cardText}>{/тренер/i.test(p.title) ? t("Доступ к сайту и 1 час в неделю занятий с тренером.") : t("Доступ к сайту без занятий с тренером.")}</p>
-                </div>
-                <p className={styles.rowPrice}>{nf(p.price)} ₸ <small>{p.months === 1 ? t("в месяц") : t("за {m} мес.", { m: p.months })}</small></p>
+                <h4>{planTitle(p.title)}</h4>
+                <p className={styles.price}>{nf(p.price)} ₸ <small>{p.months === 1 ? t("в месяц") : t("за {m} мес.", { m: p.months })}</small></p>
+                <p className={styles.cardText}>{/тренер/i.test(p.title) ? t("Доступ к сайту и 1 час в неделю занятий с тренером.") : t("Доступ к сайту без занятий с тренером.")}</p>
                 {canRegister
-                  ? <Link className={styles.cardBtn} href={p.id ? `/register?plan=${p.id}` : "/register"}>{t("Купить доступ")}</Link>
-                  : <a className={styles.cardBtn} href={wa(t("Здравствуйте! Хочу купить доступ к сайту: {p}.", { p: p.title }))} target="_blank" rel="noopener noreferrer"><WaIcon />{t("Купить доступ")}</a>}
+                  ? <Link className={`${styles.cardBtn} ${styles.cardBtnMain}`} href={p.id ? `/register?plan=${p.id}` : "/register"}>{t("Купить доступ")}</Link>
+                  : <a className={`${styles.cardBtn} ${styles.cardBtnMain}`} href={wa(t("Здравствуйте! Хочу купить доступ к сайту: {p}.", { p: p.title }))} target="_blank" rel="noopener noreferrer"><WaIcon />{t("Купить доступ")}</a>}
               </li>
             ))}
           </ul>
+
+          <h3 id="coach" className={`${styles.group} ${styles.anchor}`}>{t("Занятия с тренером")}</h3>
+          <p className={styles.groupNote}>{lessonsLine} {t("Доступ к сайту входит в стоимость.")}</p>
+          <ul className={styles.rows}>
+            <li>
+              <div className={styles.rowMain}><h4>{t("Офлайн")}</h4><p className={styles.cardText}>{t("Адрес: {a}", { a: address })}</p></div>
+              <p className={styles.rowPrice}>{nf(SITE_INFO.offlinePrice)} ₸ <small>{t("в месяц")}</small></p>
+            </li>
+            <li>
+              <div className={styles.rowMain}><h4>{t("Онлайн")}</h4><p className={styles.cardText}>{t("Те же занятия по видеосвязи, из дома.")}</p></div>
+              <p className={styles.rowPrice}>{nf(SITE_INFO.onlinePrice)} ₸ <small>{t("в месяц")}</small></p>
+            </li>
+          </ul>
+          <div className={styles.groupCta}>
+            <a className={styles.buttonGhostLink} href={wa(t("Здравствуйте! Хочу записаться на занятия."))} target="_blank" rel="noopener noreferrer"><WaIcon />{t("Записаться в WhatsApp")}</a>
+            <span className={styles.note}>{t("Напишите, какой формат удобнее, — ответим и подберём группу.")}</span>
+          </div>
         </section>
 
         {/* 4. демо */}
