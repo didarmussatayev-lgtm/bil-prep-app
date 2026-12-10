@@ -169,7 +169,7 @@ export async function TestResult({ attempt, slug }: { attempt: Attempt; slug: st
               </li>
             ))}
           </ul>
-          <p className={ui.muted}>{tr("Баллы ориентировочные: на конкурсе их считает институт Cito с учётом сложности каждого задания, шкала не публикуется. Здесь балл раздела = доля верных ответов × максимум раздела.")}</p>
+          <p className={ui.muted}>{tr("Баллы ориентировочные: на конкурсе их считает институт Cito с учётом сложности каждого задания. Здесь балл раздела = доля верных ответов × максимум раздела.")}</p>
           <h3 className={ui.h2}>{tr("Что подтянуть в первую очередь")}</h3>
           <ul style={{ margin: "8px 0 0", paddingLeft: 20 }}>
             {[...mock.sections].sort((a, b) => a.percent - b.percent).slice(0, 3).map((s) => (

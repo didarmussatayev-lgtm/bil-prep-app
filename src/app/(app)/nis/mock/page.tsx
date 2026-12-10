@@ -49,7 +49,7 @@ export default async function NisMockPage() {
             </li>
           ))}
         </ul>
-        <p className={ui.muted}>{t("Всего 180 заданий и {n} баллов, время — {m} минут (как на офлайн-пробном НИШ). Таймер идёт без остановки, ответы сохраняются сами.", { n: MOCK_MAX, m: MOCK_MINUTES })}</p>
+        <p className={ui.muted}>{t("Всего 180 заданий и {n} баллов, время — {m} минут (два дня по 120 минут, как на конкурсе). Таймер идёт без остановки, ответы сохраняются сами.", { n: MOCK_MAX, m: MOCK_MINUTES })}</p>
       </section>
 
       {allowed ? (

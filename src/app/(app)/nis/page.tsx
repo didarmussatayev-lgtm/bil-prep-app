@@ -6,6 +6,7 @@ import { requireUser } from "@/lib/auth/guards";
 import { getAccess } from "@/lib/student/access";
 import { getCourseTree, listSubjects, summarize } from "@/lib/student/progress";
 import { NIS_SUBJECTS } from "@/lib/student/nav";
+import { MOCK_MINUTES } from "@/lib/student/nis-mock";
 
 export default async function NisPage() {
   const user = await requireUser();
@@ -31,7 +32,7 @@ export default async function NisPage() {
         <Link href="/nis/mock" className={ui.tile} style={{ borderColor: "var(--blue)", background: "var(--blue-soft)" }}>
           <h2 className={ui.tileTitle}>{t("Пробное по всем предметам")}</h2>
           <p className={ui.tileText}>{t("Сдайте вариант в формате конкурса и узнайте свой уровень и балл по каждому предмету.")}</p>
-          <p className={ui.tileMeta}>{t("180 заданий · 200 минут")}</p>
+          <p className={ui.tileMeta}>{t("180 заданий · {m} минут", { m: MOCK_MINUTES })}</p>
         </Link>
       </div>
 
