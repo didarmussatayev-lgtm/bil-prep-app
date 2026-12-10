@@ -7,6 +7,7 @@ import { HelpFlag } from "@/components/tasks/HelpFlag";
 import { TaskContent } from "@/components/tasks/TaskContent";
 import { parseFigures, parseOptions } from "@/lib/content/types";
 import { WEAK_THRESHOLD_PERCENT, type BreakdownRow } from "@/lib/student/tests";
+import { MOCK_MAX, scoreMock } from "@/lib/student/nis-mock";
 import { BOOK_EXAM_PASS_PERCENT, PAPER_PASS_PERCENT, TOPIC_PASS_PERCENT, getGate } from "@/lib/student/gate";
 import { ProgressBar } from "./ProgressBar";
 import ui from "./ui.module.css";
@@ -64,6 +65,8 @@ export async function TestResult({ attempt, slug }: { attempt: Attempt; slug: st
   const gate = await getGate(attempt.userId);
   const gatedTopic = gate.gated && attempt.scope === "topic";
   const isBook = attempt.scope === "book";
+  const isMock = attempt.scope === "mock";
+  const mock = isMock ? scoreMock(ids, answers, (id) => byId.get(id)?.correctOption) : null;
   const gatedPaper = gate.gated && attempt.scope === "paper";
   const paperTimed = gatedPaper && attempt.paperId ? !!(await prisma.examPaper.findUnique({ where: { id: attempt.paperId }, select: { timeLimitSeconds: true } }))?.timeLimitSeconds : false;
 
@@ -73,7 +76,7 @@ export async function TestResult({ attempt, slug }: { attempt: Attempt; slug: st
     ? await prisma.testAttempt.findFirst({
         where: {
           userId: attempt.userId, subjectId: attempt.subjectId, scope: attempt.scope as never,
-          topicId: attempt.topicId ?? null, sectionId: attempt.sectionId ?? null, paperId: attempt.paperId ?? null,
+          topicId: attempt.topicId ?? null, sectionId: attempt.sectionId ?? null, ...(isMock ? {} : { paperId: attempt.paperId ?? null }),
           finishedAt: { not: null, lt: attempt.finishedAt }, id: { not: attempt.id }, score: { not: null },
         },
         orderBy: { finishedAt: "desc" },
@@ -142,7 +145,41 @@ export async function TestResult({ attempt, slug }: { attempt: Attempt; slug: st
         </section>
       )}
 
-      {attempt.scope === "paper" && (
+      {mock && (
+        <section aria-labelledby="mock-res">
+          <h2 id="mock-res" className={ui.h2}>{tr("Ваш уровень")}</h2>
+          <div className={ui.mockLevel} data-level={mock.level.key}>
+            <p className={ui.mockPoints}>{mock.points} <span>{tr("из {n} баллов (ориентировочно)", { n: MOCK_MAX })}</span></p>
+            <p className={ui.mockLevelTitle}>{tr(mock.level.title)}</p>
+            <p className={ui.muted}>
+              {mock.level.key === "high" && tr("Вы набираете достаточно, чтобы бороться за грант. Держите уровень и разбирайте ошибки.")}
+              {mock.level.key === "good" && tr("Хороший результат: подтяните самые слабые разделы, и шансы вырастут.")}
+              {mock.level.key === "middle" && tr("Есть база, но до уверенного результата нужно поработать над слабыми разделами.")}
+              {mock.level.key === "start" && tr("Начните с основ: пройдите темы по предметам по порядку и вернитесь к пробному.")}
+            </p>
+            {mock.belowThreshold && <p className={ui.error} role="alert">{tr("Ниже порога конкурса: чтобы попасть в рейтинг, нужно не менее 35% по математике и 40% по количественным характеристикам.")}</p>}
+          </div>
+          <ul className={ui.mockRows}>
+            {mock.sections.map((s) => (
+              <li key={s.key} className={ui.mockRow}>
+                <span className={ui.mockName}>{tr(s.title)}</span>
+                <ProgressBar value={s.percent} label={tr(s.title)} tone={s.belowThreshold || s.percent < WEAK_THRESHOLD_PERCENT ? "weak" : "ok"} />
+                <span className={ui.mockNum}>{s.correct} / {s.total} · {tr("{n} б.", { n: s.points })}</span>
+                {s.belowThreshold && <span className={ui.mockFlag}>{tr("ниже порога {p}%", { p: s.threshold ?? 0 })}</span>}
+              </li>
+            ))}
+          </ul>
+          <p className={ui.muted}>{tr("Баллы ориентировочные: на конкурсе их считает институт Cito с учётом сложности каждого задания, шкала не публикуется. Здесь балл раздела = доля верных ответов × максимум раздела.")}</p>
+          <h3 className={ui.h2}>{tr("Что подтянуть в первую очередь")}</h3>
+          <ul style={{ margin: "8px 0 0", paddingLeft: 20 }}>
+            {[...mock.sections].sort((a, b) => a.percent - b.percent).slice(0, 3).map((s) => (
+              <li key={s.key}><Link href={`/bil/${s.subject}`}>{tr(s.title)}</Link> · {s.percent}%</li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {(attempt.scope === "paper" || isMock) && (
         <section>
           <h2 className={ui.h2}>{tr("Результат по вопросам")}</h2>
           <ul className={ui.resGrid}>
@@ -219,7 +256,7 @@ export async function TestResult({ attempt, slug }: { attempt: Attempt; slug: st
       })}
 
       <div className={ui.actions}>
-        <Link href={attempt.scope === "paper" ? `/bil/${slug}/papers` : isBook || gatedTopic ? `/bil/${slug}/learn` : `/bil/${slug}/test`} className={ui.btn}>{attempt.scope === "paper" ? tr("К вариантам") : isBook || gatedTopic ? tr("К темам") : tr("К выбору тестов")}</Link>
+        <Link href={isMock ? "/nis/mock" : attempt.scope === "paper" ? `/bil/${slug}/papers` : isBook || gatedTopic ? `/bil/${slug}/learn` : `/bil/${slug}/test`} className={ui.btn}>{isMock ? tr("К пробному по всем предметам") : attempt.scope === "paper" ? tr("К вариантам") : isBook || gatedTopic ? tr("К темам") : tr("К выбору тестов")}</Link>
         <Link href={`/bil/${slug}`} className={ui.btnGhost}>{tr("К предмету")}</Link>
       </div>
     </div>

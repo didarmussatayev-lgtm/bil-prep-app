@@ -27,6 +27,14 @@ export default async function NisPage() {
       <h1 className={ui.h1}>{t("Выберите предмет")}</h1>
       <p className={ui.lead}>{t("Обучение, задачи и пробные тесты собраны по предметам.")}</p>
 
+      <div className={ui.tiles} style={{ marginBottom: 16 }}>
+        <Link href="/nis/mock" className={ui.tile} style={{ borderColor: "var(--blue)", background: "var(--blue-soft)" }}>
+          <h2 className={ui.tileTitle}>{t("Пробное по всем предметам")}</h2>
+          <p className={ui.tileText}>{t("Сдайте вариант в формате конкурса и узнайте свой уровень и балл по каждому предмету.")}</p>
+          <p className={ui.tileMeta}>{t("180 заданий · 200 минут")}</p>
+        </Link>
+      </div>
+
       <div className={ui.tiles}>
         {items.map(({ s, sum }) =>
           sum.topics > 0 ? (

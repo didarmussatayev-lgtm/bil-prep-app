@@ -211,7 +211,7 @@ export async function finishAttempt(userId: string, attemptId: string) {
     perTopic.set(t.topic.id, row);
   }
   // у пробного варианта все вопросы лежат в служебной теме — разбивка по темам не нужна и испортила бы отчёты
-  const breakdown = attempt.scope === "paper" ? [] : [...perTopic.values()];
+  const breakdown = attempt.scope === "paper" || attempt.scope === "mock" ? [] : [...perTopic.values()];
   const now = new Date();
 
   const [finished] = await prisma.$transaction([

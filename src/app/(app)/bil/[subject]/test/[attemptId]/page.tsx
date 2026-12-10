@@ -28,7 +28,7 @@ export default async function AttemptPage({
     where: { id: attemptId, userId: user.id, subjectId: subject.id },
   });
   if (!attempt) notFound();
-  if (attempt.scope === "paper") {
+  if (attempt.scope === "paper" || attempt.scope === "mock") {
     if (!(await canOpenPapers(user.id, subject.id))) notFound();
   } else if ((await getAccess(user.id)).restricted) {
     const ids = attempt.questionIds as string[];
@@ -41,13 +41,15 @@ export default async function AttemptPage({
     attempt = await finishAttempt(user.id, attempt.id);
   }
 
-  const crumbs = [
-    ...bilCrumb(slug, t),
-    { label: subject.name, href: `/bil/${slug}` },
-    attempt.scope === "paper"
-      ? { label: t("Пробные варианты"), href: `/bil/${slug}/papers` }
-      : { label: t("Пробное тестирование"), href: `/bil/${slug}/test` },
-  ];
+  const crumbs = attempt.scope === "mock"
+    ? [{ label: "AlMath", href: "/" }, { label: t("Подготовка в НИШ"), href: "/nis" }, { label: t("Пробное по всем предметам"), href: "/nis/mock" }]
+    : [
+        ...bilCrumb(slug, t),
+        { label: subject.name, href: `/bil/${slug}` },
+        attempt.scope === "paper"
+          ? { label: t("Пробные варианты"), href: `/bil/${slug}/papers` }
+          : { label: t("Пробное тестирование"), href: `/bil/${slug}/test` },
+      ];
 
   if (attempt.finishedAt) {
     return (

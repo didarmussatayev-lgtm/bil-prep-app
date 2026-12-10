@@ -1,0 +1,35 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { useT } from "@/lib/i18n/client";
+import ui from "./ui.module.css";
+
+/** Запуск комплексного пробного НИШ (или возврат к начатому). */
+export function StartMockButton({ label }: { label: string }) {
+  const router = useRouter();
+  const t = useT();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function start() {
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/tests/start", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ scope: "mock" }) });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) { setError(data.error ?? t("Не удалось начать тест")); setBusy(false); return; }
+      router.push(`/bil/nis-today/test/${data.id}`);
+    } catch {
+      setError(t("Нет связи с сервером. Повторите позже."));
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div>
+      <button className={ui.btnLarge} onClick={start} disabled={busy}>{busy ? t("Готовим вопросы…") : label}</button>
+      {error && <p className={ui.error} role="alert">{error}</p>}
+    </div>
+  );
+}
