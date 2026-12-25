@@ -3,6 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { getLang, getT } from "@/lib/i18n/server";
 import { pick } from "@/lib/i18n/content";
 import { RichText, renderRichInline } from "@/components/content/RichText";
+import { SolutionPlayer } from "@/components/tasks/SolutionPlayer";
+import { parseSteps } from "@/lib/solution-steps";
 import { HelpFlag } from "@/components/tasks/HelpFlag";
 import { TaskContent } from "@/components/tasks/TaskContent";
 import { parseFigures, parseOptions } from "@/lib/content/types";
@@ -50,7 +52,7 @@ export async function TestResult({ attempt, slug }: { attempt: Attempt; slug: st
 
   const tasks = await prisma.task.findMany({
     where: { id: { in: ids } },
-    select: { id: true, question: true, options: true, imageParamsJson: true, correctOption: true, solutionText: true, i18n: true },
+    select: { id: true, question: true, options: true, imageParamsJson: true, correctOption: true, solutionText: true, solutionSteps: true, i18n: true },
   });
   const byId = new Map(tasks.map((t) => [t.id, t]));
   const flagged = new Set(
@@ -245,7 +247,7 @@ export async function TestResult({ attempt, slug }: { attempt: Attempt; slug: st
             {pick<string>(t.i18n, lang, "solution", t.solutionText ?? "") && (
               <details>
                 <summary>{tr("Показать решение")}</summary>
-                <RichText text={pick<string>(t.i18n, lang, "solution", t.solutionText ?? "")} />
+                <SolutionPlayer text={pick<string>(t.i18n, lang, "solution", t.solutionText ?? "")} steps={lang === "ru" ? parseSteps(t.solutionSteps) : null} figures={parseFigures(t.imageParamsJson)} />
               </details>
             )}
             {(!ok || flagged.has(id)) && (
