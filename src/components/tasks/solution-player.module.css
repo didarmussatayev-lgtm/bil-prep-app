@@ -8,14 +8,30 @@
 }
 .full .board { min-height: 45vh; font-size: 1.7rem; }
 .figure { max-width: 100%; overflow-x: auto; }
-.figure > * { margin: 0 !important; }
-.line { max-width: 100%; overflow-x: auto; }
-.line p { margin: 0 !important; }
+.figure > * { margin: 0 !important; padding: 0 !important; border: 0 !important; }
+/* рисунок строится плавно: контуры прочерчиваются, пунктир и подписи проявляются, закраска переливается */
+.figure [data-draw] { animation: draw .8s ease-out; }
+.figure [data-fade] { animation: fade .5s ease-out .25s backwards; }
+.figure rect, .figure path { transition: fill .4s ease-out; }
+@keyframes draw { from { stroke-dasharray: 1 1; stroke-dashoffset: 1; fill-opacity: 0; } to { stroke-dasharray: 1 1; stroke-dashoffset: 0; } }
+@keyframes fade { from { opacity: 0; } }
+.steady { justify-content: flex-start; }
+.lines { max-width: 100%; display: grid; justify-items: center; }
+.line { max-width: 100%; padding: 5px 0; overflow-x: auto; }
+/* поля тетради: пометка действия справа от строки, за красной чертой */
+.withNotes { width: 100%; grid-template-columns: minmax(0, 1fr) auto; }
+.line p span span { margin-block: 2px; } /* дроби в соседних строках не слипаются */
+.withNotes .line { align-self: center; }
+.note { display: flex; align-items: center; justify-self: stretch; padding: 5px 0 5px 10px; border-left: 2px solid #f3a5a5; font-size: .85em; font-weight: 700; color: #1d4ed8; white-space: nowrap; }
+.answer { display: inline-block; padding: 4px 14px; border: 3px solid #16a34a; border-radius: 12px; background: #f0fdf4; }
+.future { visibility: hidden; }
+.line p, .note p { margin: 0 !important; }
 .line strong { color: #e03131; font-weight: 800; }
-.noteLine { font-size: 1.05rem; text-align: left; align-self: stretch; }
+.noteLine { font-size: 1.05rem; text-align: left; justify-self: stretch; }
 .fresh { animation: boardIn .45s ease-out both; }
 @keyframes boardIn { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
-.explain { margin: 14px 2px 0; }
+.explain { display: grid; margin: 14px 2px 0; }
+.explain > * { grid-area: 1 / 1; min-width: 0; }
 .explain:empty { display: none; }
 .explain p { margin: 0 0 8px; }
 .explain strong { color: #e03131; }
@@ -30,9 +46,9 @@
   min-height: 46px; padding: 0 6px; white-space: nowrap; font: inherit; font-weight: 800; color: var(--text); background: var(--surface);
   border: 2px solid var(--border); border-bottom-width: 4px; border-radius: 12px; cursor: pointer;
 }
-.btn:hover:not(:disabled) { border-color: var(--border-strong); }
-.btn:active:not(:disabled) { transform: translateY(2px); border-bottom-width: 2px; }
-.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn:hover:not([aria-disabled="true"]) { border-color: var(--border-strong); }
+.btn:active:not([aria-disabled="true"]) { transform: translateY(2px); border-bottom-width: 2px; }
+.btn[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
 .btn:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 .main { color: #fff; background: #1b2a4a; border-color: #1b2a4a; }
 .options { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
@@ -40,4 +56,11 @@
 .opt select { min-height: 46px; padding: 0 10px; font: inherit; color: var(--text); background: var(--surface); border: 2px solid var(--border); border-radius: 12px; }
 .check { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-weight: 600; cursor: pointer; }
 .check input { width: 22px; height: 22px; accent-color: #e03131; }
-@media (prefers-reduced-motion: reduce) { .fresh { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .fresh, .figure [data-draw], .figure [data-fade] { animation: none; } .figure rect, .figure path { transition: none; } }
+@media (max-width: 480px) {
+  .player:not(.full) { margin-inline: -10px; }
+  .board { padding: 14px 8px; font-size: 1.2rem; }
+  .full .board { font-size: 1.4rem; }
+  .answer { padding: 4px 10px; }
+  .note { padding-left: 7px; }
+}

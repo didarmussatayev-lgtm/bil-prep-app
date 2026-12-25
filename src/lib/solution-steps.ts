@@ -6,8 +6,20 @@
  * «a = b = c» раскрывается по частям: a, затем = b, затем = c. **Жирное** на доске красное.
  */
 import type { FigureSpec } from "@/lib/content/types";
+import type { Lang } from "@/lib/i18n/config";
+import { pick } from "@/lib/i18n/content";
 
-export type SolStep = { text: string; line?: string; title?: string; figure?: FigureSpec };
+export type SolStep = {
+  title?: string;
+  text: string;
+  /** Строка на доске; "\n" — несколько строк за один шаг. */
+  line?: string;
+  /** Пометка действия на полях справа от строки: «· 4», «: 6». */
+  note?: string;
+  /** Строка с ответом: зелёная рамка. */
+  answer?: boolean;
+  figure?: FigureSpec;
+};
 
 const LETTERS = /[A-Za-zА-Яа-яЁёҚқҒғҢңӨөҰұҮүІіҺһӘә]/g;
 
@@ -90,7 +102,7 @@ export function deriveSteps(text: string): SolStep[] {
   return steps;
 }
 
-/** Ручные шаги из БД (Task.solutionSteps): массив { text, line?, title? }; мусор отбрасывается. */
+/** Ручные шаги из БД (Task.solutionSteps или i18n.kk.steps); мусор отбрасывается. */
 export function parseSteps(v: unknown): SolStep[] | null {
   if (!Array.isArray(v)) return null;
   const out: SolStep[] = [];
@@ -101,6 +113,8 @@ export function parseSteps(v: unknown): SolStep[] | null {
     out.push({
       text: typeof o.text === "string" ? o.text : "",
       ...(typeof o.line === "string" ? { line: o.line } : {}),
+      ...(typeof o.note === "string" ? { note: o.note } : {}),
+      ...(o.answer === true ? { answer: true } : {}),
       ...(typeof o.title === "string" ? { title: o.title } : {}),
       ...(o.figure && typeof o.figure === "object" && typeof (o.figure as { kind?: unknown }).kind === "string" ? { figure: o.figure as FigureSpec } : {}),
     });
@@ -109,38 +123,68 @@ export function parseSteps(v: unknown): SolStep[] | null {
 }
 
 /**
+ * Ручная сценка на языке ученика. В казахском режиме русскую сценку показываем, только если и само решение
+ * не переведено; иначе вернём null, и шаги выведутся из казахского текста решения.
+ */
+export function stepsFor(task: { solutionSteps: unknown; i18n: unknown }, lang: Lang): SolStep[] | null {
+  if (lang !== "kk") return parseSteps(task.solutionSteps);
+  const own = parseSteps(pick<unknown>(task.i18n, lang, "steps", null));
+  return own ?? (pick(task.i18n, lang, "solution", "") ? null : parseSteps(task.solutionSteps));
+}
+
+/** Склонение после числа: 1 часть, 2 части, 5 частей. */
+function plural(n: number, one: string, few: string, many: string) {
+  const d = n % 10, h = n % 100;
+  if (d === 1 && h !== 11) return one;
+  if (d >= 2 && d <= 4 && (h < 12 || h > 14)) return few;
+  return many;
+}
+
+/**
  * Шаги построения рисунка условия: полоса/круг/клетки — сначала считаем все части, потом закрашиваем;
  * числовая прямая — сначала прямая, потом точки по одной. Рисунок остаётся на доске дальше.
  * Остальные виды рисунков показываются на доске целиком, без отдельных шагов.
  */
-export function figureSteps(figures: FigureSpec[] | undefined | null): SolStep[] {
-  const f = figures?.[0];
-  if (!f) return [];
+export function figureSteps(figures: FigureSpec[] | undefined | null, lang: Lang = "ru"): SolStep[] {
+  // несколько рисунков (три банки, две фигуры) по одному не строим: доска покажет их все сразу
+  if (figures?.length !== 1) return [];
+  const f = figures[0];
+  const kk = lang === "kk";
   const num = (v: unknown) => (typeof v === "number" ? v : 0);
   if (f.kind === "fraction_bar" || f.kind === "circle") {
     const parts = num(f.parts);
     const shaded = Array.isArray(f.shaded) ? f.shaded.length : 0;
     if (parts < 2 || shaded < 1) return [];
     return [
-      { text: `Всего равных частей: **${parts}**.`, figure: { ...f, shaded: [] } },
-      { text: `Закрашено частей: **${shaded}**.`, figure: f },
+      { text: kk ? `Барлық тең бөлік саны: **${parts}**.` : `Всего равных частей: **${parts}**.`, figure: { ...f, shaded: [] } },
+      { text: kk ? `Боялған бөлік саны: **${shaded}**.` : `Закрашено частей: **${shaded}**.`, figure: f },
     ];
   }
   if (f.kind === "grid") {
-    const total = num(f.rows) * num(f.cols);
+    const rows = num(f.rows), cols = num(f.cols);
     const shaded = Array.isArray(f.shaded) ? f.shaded.length : 0;
-    if (total < 2 || shaded < 1) return [];
+    if (rows * cols < 2 || shaded < 1) return [];
+    const total = `${rows} · ${cols} = **${rows * cols}**`;
     return [
-      { text: `Считаем все клетки: ${num(f.rows)} · ${num(f.cols)} = **${total}**.`, figure: { ...f, shaded: [] } },
-      { text: `Закрашено клеток: **${shaded}**.`, figure: f },
+      { text: kk ? `Барлық тор көзді санаймыз: ${total}.` : `Считаем все клетки: ${total}.`, figure: { ...f, shaded: [] } },
+      { text: kk ? `Боялған тор көз саны: **${shaded}**.` : `Закрашено клеток: **${shaded}**.`, figure: f },
     ];
   }
   if (f.kind === "number_line") {
     const marks = Array.isArray(f.marks) ? (f.marks as Record<string, unknown>[]) : [];
     if (marks.length === 0 || marks.length > 6) return [];
-    const out: SolStep[] = [{ text: `Числовая прямая: от ${num(f.from)} до ${num(f.to)}, единичный отрезок разделён на ${num(f.divisions) || 1} частей.`, figure: { ...f, marks: [] } }];
-    marks.forEach((m, k) => out.push({ text: typeof m.label === "string" && m.label ? `Отмечаем точку ${m.label}.` : "Отмечаем точку на прямой.", figure: { ...f, marks: marks.slice(0, k + 1) } }));
-    return out;
+    // divisions — на сколько равных частей разделён весь показанный отрезок [from; to]
+    const n = num(f.divisions) || 1;
+    const from = String(num(f.from)).replace("-", "−"), to = String(num(f.to)).replace("-", "−");
+    const intro = kk
+      ? `Сан түзуі: басы ${from}, соңы ${to}${n > 1 ? `, кесінді ${n} тең бөлікке бөлінген` : ""}.`
+      : `Числовая прямая от ${from} до ${to}${n > 1 ? `, отрезок разделён на ${n} ${plural(n, "равную часть", "равные части", "равных частей")}` : ""}.`;
+    const mark = (label: unknown) => {
+      const l = typeof label === "string" && label ? label : "";
+      if (kk) return l ? `${l} нүктесін белгілейміз.` : "Түзуде нүктені белгілейміз.";
+      return l ? `Отмечаем точку ${l}.` : "Отмечаем точку на прямой.";
+    };
+    return [{ text: intro, figure: { ...f, marks: [] } }, ...marks.map((m, k) => ({ text: mark(m.label), figure: { ...f, marks: marks.slice(0, k + 1) } }))];
   }
   return [];
 }

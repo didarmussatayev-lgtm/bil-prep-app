@@ -5,7 +5,7 @@
  *
  * Ключи задач: "p:<n>" (закрепление) и "t:<n>" (тест) — как в slug задачи.
  */
-import type { Figure } from "../../types";
+import type { Figure, SeedStep } from "../../types";
 import g5_2_4_1 from "./grade5-2-4/4.1";
 import g5_2_4_2 from "./grade5-2-4/4.2";
 import g5_2_4_3 from "./grade5-2-4/4.3";
@@ -273,7 +273,7 @@ import { KAZ_KK_TOPICS } from "../kaz";
 import { NIS_MATH_KK_TOPICS } from "../nismath";
 import { TODAY_KK_TOPICS } from "../today";
 
-export type KkTask = { question: string; options?: string[]; solution?: string; /** рисунок с казахскими подписями (если в нём есть текст) */ figure?: Figure | Figure[] };
+export type KkTask = { question: string; options?: string[]; solution?: string; /** рисунок с казахскими подписями (если в нём есть текст) */ figure?: Figure | Figure[]; /** сценка разбора: столько же шагов, сколько в русской; line, note и figure без слов можно не повторять — возьмутся из русского шага */ steps?: SeedStep[] };
 export type KkTopic = { title: string; explanation?: string; tasks?: Record<string, KkTask> };
 
 export const KK_SUBJECTS: Record<string, { name: string }> = {

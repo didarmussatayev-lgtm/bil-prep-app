@@ -4,7 +4,7 @@ import { getLang, getT } from "@/lib/i18n/server";
 import { pick } from "@/lib/i18n/content";
 import { RichText, renderRichInline } from "@/components/content/RichText";
 import { SolutionPlayer } from "@/components/tasks/SolutionPlayer";
-import { parseSteps } from "@/lib/solution-steps";
+import { stepsFor } from "@/lib/solution-steps";
 import { HelpFlag } from "@/components/tasks/HelpFlag";
 import { TaskContent } from "@/components/tasks/TaskContent";
 import { parseFigures, parseOptions } from "@/lib/content/types";
@@ -235,7 +235,7 @@ export async function TestResult({ attempt, slug }: { attempt: Attempt; slug: st
         return (
           <article key={id} id={`r-${i + 1}`} className={`${ui.review} ${ok ? ui.reviewOk : ui.reviewBad}`}>
             <p className={ui.questionNum}>{tr("Вопрос {n}", { n: i + 1 })}: {ok ? tr("верно") : mine ? tr("неверно") : tr("нет ответа")}</p>
-            <TaskContent question={pick(t.i18n, lang, "question", t.question)} figures={parseFigures(t.imageParamsJson)} />
+            <TaskContent question={pick(t.i18n, lang, "question", t.question)} figures={parseFigures(pick(t.i18n, lang, "figure", t.imageParamsJson))} />
             {!ok && (
               <p className={ui.reviewLine}>
                 {tr("Ваш ответ")}: {mine ? <>{mine}. {renderRichInline(text(mine)?.text ?? "", `m${i}`)}</> : tr("не выбран")}
@@ -247,7 +247,7 @@ export async function TestResult({ attempt, slug }: { attempt: Attempt; slug: st
             {pick<string>(t.i18n, lang, "solution", t.solutionText ?? "") && (
               <details>
                 <summary>{tr("Показать решение")}</summary>
-                <SolutionPlayer text={pick<string>(t.i18n, lang, "solution", t.solutionText ?? "")} steps={lang === "ru" ? parseSteps(t.solutionSteps) : null} figures={parseFigures(t.imageParamsJson)} />
+                <SolutionPlayer text={pick<string>(t.i18n, lang, "solution", t.solutionText ?? "")} steps={stepsFor(t, lang)} figures={parseFigures(pick(t.i18n, lang, "figure", t.imageParamsJson))} />
               </details>
             )}
             {(!ok || flagged.has(id)) && (

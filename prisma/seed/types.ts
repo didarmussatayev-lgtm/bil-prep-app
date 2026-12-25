@@ -21,7 +21,7 @@ export const text = (s: string): Ans => ({ t: "text", s });
 
 /** Параметры рисунков → параметрические SVG-компоненты (пункт 6). */
 export type Figure =
-  | { kind: "fraction_bar"; parts: number; shaded: number[]; caption?: string }
+  | { kind: "fraction_bar"; parts: number; shaded: number[]; /** подписи внутри частей, напр. сколько приходится на каждую */ labels?: (string | number)[]; caption?: string }
   /** «Стена дробей»: rows[i].shaded — сколько первых долей закрашено, label — подпись слева (по умолчанию "k/n"). */
   | { kind: "fraction_wall"; rows: { parts: number; shaded?: number; label?: string }[]; caption?: string }
   /** Прыжки по числовой прямой: из start делаем шаги steps (±), дуги над осью; зелёная точка — результат. */
@@ -32,8 +32,9 @@ export type Figure =
   | { kind: "pie_chart"; labels: string[]; values: number[]; caption?: string }
   | { kind: "circle"; parts: number; shaded: number[]; caption?: string }
   | { kind: "grid"; rows: number; cols: number; shaded: [number, number][]; caption?: string }
+  /** segments — отрезки вариантов под прямой (label слева, ok → ✓/✗ справа); mark.drop — пунктир от точки вниз через эти отрезки. */
   /** labelTicks — подписать каждое деление; arrows — стрелки на концах; mark.hollow — пустая точка; mark.color — индекс палитры 0-5. */
-  | { kind: "number_line"; from: number; to: number; divisions: number; marks: { at: number | [number, number]; label?: string; hollow?: boolean; color?: number }[]; labelTicks?: boolean; arrows?: boolean; caption?: string }
+  | { kind: "number_line"; from: number; to: number; divisions: number; marks: { at: number | [number, number]; label?: string; hollow?: boolean; color?: number; drop?: boolean }[]; segments?: { from: number; to: number; label: string; ok?: boolean }[]; labelTicks?: boolean; arrows?: boolean; caption?: string }
   /** Постройка из кубиков: heights[r][c] — высота стопки (r=0 дальний ряд, c слева направо). shade — [r,c,этаж] выделенные кубики.
    *  view: "iso" (3D, по умолчанию) | "top" | "front" | "side" | "views" (три вида рядом). */
   | { kind: "cubes"; heights: number[][]; shade?: [number, number, number][]; view?: "iso" | "top" | "front" | "side" | "views"; color?: number; caption?: string }
@@ -73,6 +74,10 @@ export type Figure =
   /** Рисунок ещё не построен: задача сохранена, но скрыта от учеников, пока placeholder не заменят. */
   | { kind: "placeholder"; description: string };
 
+/** Шаг ручной сценки разбора (правила — docs/pipeline/BRIEF-scenes.md). line — строка на доске, note — пометка на полях
+ *  справа от неё, answer — строка с ответом в зелёной рамке. */
+export type SeedStep = { title?: string; text: string; line?: string; note?: string; answer?: boolean; figure?: Figure };
+
 export type SeedTask = {
   /** Номер как в книге: "1a", "7". Для тестов — номер вопроса. */
   n: string;
@@ -82,8 +87,8 @@ export type SeedTask = {
   /** Выбор из вариантов A–E (буква = позиция в options) */
   choice?: { options: string[]; correct: "A" | "B" | "C" | "D" | "E" };
   solution?: string;
-  /** Ручная пошаговая сценка разбора для плеера: [{ title?, text, line?, figure? }]. Нет — шаги выводятся из solution. */
-  steps?: { title?: string; text: string; line?: string; figure?: Figure }[];
+  /** Ручная пошаговая сценка разбора для плеера: SeedStep[]. Нет — шаги выводятся из solution. */
+  steps?: SeedStep[];
   figure?: Figure | Figure[];
   /** Что проверить человеку (ответ определён по сканy неуверенно / в книге неточность) */
   review?: string;
