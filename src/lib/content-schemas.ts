@@ -29,6 +29,7 @@ const task = z
     correctAnswerJson: z.any().optional(),
     allowUnreduced: z.boolean().optional(),
     solutionText: z.string().default(""),
+    solutionSteps: z.unknown().optional(), // ручная сценка разбора: [{ title?, text, line?, figure? }]
     // Один рисунок ({kind:...}) или несколько ([{kind:...}, ...]) — см. docs/content-format.md.
     imageParamsJson: z.any().optional(),
     order: z.number().int().default(0).optional(),

@@ -247,7 +247,7 @@ export async function TestResult({ attempt, slug }: { attempt: Attempt; slug: st
             {pick<string>(t.i18n, lang, "solution", t.solutionText ?? "") && (
               <details>
                 <summary>{tr("Показать решение")}</summary>
-                <SolutionPlayer text={pick<string>(t.i18n, lang, "solution", t.solutionText ?? "")} steps={lang === "ru" ? parseSteps(t.solutionSteps) : null} />
+                <SolutionPlayer text={pick<string>(t.i18n, lang, "solution", t.solutionText ?? "")} steps={lang === "ru" ? parseSteps(t.solutionSteps) : null} figures={parseFigures(t.imageParamsJson)} />
               </details>
             )}
             {(!ok || flagged.has(id)) && (

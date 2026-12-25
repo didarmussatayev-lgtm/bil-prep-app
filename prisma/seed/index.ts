@@ -90,6 +90,7 @@ function buildTask(topicId: string, topicSlug: string, t: SeedTask, purpose: "pr
     // в модели нет (не используется нигде на стороне ученика, см. step5-README): не пишем в БД.
     question: t.q,
     imageParamsJson: figures ?? undefined,
+    ...(t.steps ? { solutionSteps: t.steps } : {}),
   };
   let data: Record<string, unknown>;
   if (t.choice) {

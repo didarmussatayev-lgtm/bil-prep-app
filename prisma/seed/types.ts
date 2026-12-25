@@ -82,6 +82,8 @@ export type SeedTask = {
   /** Выбор из вариантов A–E (буква = позиция в options) */
   choice?: { options: string[]; correct: "A" | "B" | "C" | "D" | "E" };
   solution?: string;
+  /** Ручная пошаговая сценка разбора для плеера: [{ title?, text, line?, figure? }]. Нет — шаги выводятся из solution. */
+  steps?: { title?: string; text: string; line?: string; figure?: Figure }[];
   figure?: Figure | Figure[];
   /** Что проверить человеку (ответ определён по сканy неуверенно / в книге неточность) */
   review?: string;

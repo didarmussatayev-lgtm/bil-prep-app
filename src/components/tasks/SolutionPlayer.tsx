@@ -3,7 +3,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { RichText } from "@/components/content/RichText";
 import { useT } from "@/lib/i18n/client";
-import { deriveSteps, type SolStep } from "@/lib/solution-steps";
+import { Figure } from "@/components/content/Figure";
+import type { FigureSpec } from "@/lib/content/types";
+import { deriveSteps, figureSteps, type SolStep } from "@/lib/solution-steps";
 import styles from "./solution-player.module.css";
 
 /**
@@ -12,9 +14,15 @@ import styles from "./solution-player.module.css";
  * Шаги берутся из ручной сценки (steps) или автоматически из текста решения (text).
  * Если шаг всего один, показываем обычный текст без плеера.
  */
-export function SolutionPlayer({ text, steps: given, header }: { text?: string; steps?: SolStep[] | null; header?: React.ReactNode }) {
+export function SolutionPlayer({ text, steps: given, figures, header }: { text?: string; steps?: SolStep[] | null; figures?: FigureSpec[]; header?: React.ReactNode }) {
   const t = useT();
-  const steps = useMemo(() => (given && given.length ? given : deriveSteps(text ?? "")), [given, text]);
+  // ручная сценка, иначе: построение рисунка условия (если есть) + шаги из текста решения
+  const steps = useMemo(() => {
+    if (given && given.length) return given;
+    const derived = deriveSteps(text ?? "");
+    const built = figureSteps(figures);
+    return built.length ? [...built, ...derived].slice(0, 16) : derived;
+  }, [given, text, figures]);
   const [i, setI] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
@@ -40,11 +48,13 @@ export function SolutionPlayer({ text, steps: given, header }: { text?: string; 
   }, [full]);
 
   if (steps.length === 0) return text ? <RichText text={text} /> : null;
-  if (steps.length === 1) return <RichText text={steps[0].line ? `${steps[0].text} ${steps[0].line}`.trim() : steps[0].text} />;
+  if (steps.length === 1 && !steps[0].figure) return <RichText text={steps[0].line ? `${steps[0].text} ${steps[0].line}`.trim() : steps[0].text} />;
 
   const cur = steps[i];
+  // на доске: рисунок текущего шага (или последний показанный), иначе рисунок условия целиком
+  const figure = [...steps.slice(0, i + 1)].reverse().find((s) => s.figure)?.figure ?? (figures && figures[0]);
   const lines = steps.slice(0, i + 1).filter((s) => s.line);
-  const textOnly = !steps.some((s) => s.line); // решение без формул: на доску выводим сам текст
+  const textOnly = !steps.some((s) => s.line) && !steps.some((s) => s.figure); // решение без формул: на доску выводим сам текст
   const boardLines = textOnly ? steps.slice(0, i + 1).map((s) => s.text).filter(Boolean) : lines.map((s) => s.line!);
   const freshIndex = boardLines.length - 1;
 
@@ -64,6 +74,7 @@ export function SolutionPlayer({ text, steps: given, header }: { text?: string; 
     <div ref={root} className={`${styles.player} ${full ? styles.full : ""}`} onKeyDown={key}>
       {header}
       <div className={styles.board} aria-live="polite">
+        {figure && !textOnly && <div className={styles.figure}><Figure spec={figure} /></div>}
         {boardLines.map((l, k) => (
           <div key={k} className={`${styles.line} ${k === freshIndex ? styles.fresh : ""} ${textOnly ? styles.noteLine : ""}`}>
             <RichText text={l} />

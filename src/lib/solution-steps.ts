@@ -5,7 +5,9 @@
  * Шаг = пояснение (text) + строка, которая появляется на доске (line). Цепочка равенств
  * «a = b = c» раскрывается по частям: a, затем = b, затем = c. **Жирное** на доске красное.
  */
-export type SolStep = { text: string; line?: string; title?: string };
+import type { FigureSpec } from "@/lib/content/types";
+
+export type SolStep = { text: string; line?: string; title?: string; figure?: FigureSpec };
 
 const LETTERS = /[A-Za-zА-Яа-яЁёҚқҒғҢңӨөҰұҮүІіҺһӘә]/g;
 
@@ -95,12 +97,50 @@ export function parseSteps(v: unknown): SolStep[] | null {
   for (const x of v) {
     if (!x || typeof x !== "object") continue;
     const o = x as Record<string, unknown>;
-    if (typeof o.text !== "string" && typeof o.line !== "string") continue;
+    if (typeof o.text !== "string" && typeof o.line !== "string" && !o.figure) continue;
     out.push({
       text: typeof o.text === "string" ? o.text : "",
       ...(typeof o.line === "string" ? { line: o.line } : {}),
       ...(typeof o.title === "string" ? { title: o.title } : {}),
+      ...(o.figure && typeof o.figure === "object" && typeof (o.figure as { kind?: unknown }).kind === "string" ? { figure: o.figure as FigureSpec } : {}),
     });
   }
   return out.length ? out : null;
+}
+
+/**
+ * Шаги построения рисунка условия: полоса/круг/клетки — сначала считаем все части, потом закрашиваем;
+ * числовая прямая — сначала прямая, потом точки по одной. Рисунок остаётся на доске дальше.
+ * Остальные виды рисунков показываются на доске целиком, без отдельных шагов.
+ */
+export function figureSteps(figures: FigureSpec[] | undefined | null): SolStep[] {
+  const f = figures?.[0];
+  if (!f) return [];
+  const num = (v: unknown) => (typeof v === "number" ? v : 0);
+  if (f.kind === "fraction_bar" || f.kind === "circle") {
+    const parts = num(f.parts);
+    const shaded = Array.isArray(f.shaded) ? f.shaded.length : 0;
+    if (parts < 2 || shaded < 1) return [];
+    return [
+      { text: `Всего равных частей: **${parts}**.`, figure: { ...f, shaded: [] } },
+      { text: `Закрашено частей: **${shaded}**.`, figure: f },
+    ];
+  }
+  if (f.kind === "grid") {
+    const total = num(f.rows) * num(f.cols);
+    const shaded = Array.isArray(f.shaded) ? f.shaded.length : 0;
+    if (total < 2 || shaded < 1) return [];
+    return [
+      { text: `Считаем все клетки: ${num(f.rows)} · ${num(f.cols)} = **${total}**.`, figure: { ...f, shaded: [] } },
+      { text: `Закрашено клеток: **${shaded}**.`, figure: f },
+    ];
+  }
+  if (f.kind === "number_line") {
+    const marks = Array.isArray(f.marks) ? (f.marks as Record<string, unknown>[]) : [];
+    if (marks.length === 0 || marks.length > 6) return [];
+    const out: SolStep[] = [{ text: `Числовая прямая: от ${num(f.from)} до ${num(f.to)}, единичный отрезок разделён на ${num(f.divisions) || 1} частей.`, figure: { ...f, marks: [] } }];
+    marks.forEach((m, k) => out.push({ text: typeof m.label === "string" && m.label ? `Отмечаем точку ${m.label}.` : "Отмечаем точку на прямой.", figure: { ...f, marks: marks.slice(0, k + 1) } }));
+    return out;
+  }
+  return [];
 }

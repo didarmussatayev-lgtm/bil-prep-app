@@ -201,7 +201,7 @@ export function TaskCard({
               <strong>{t("Ответ")}:</strong> {renderRichInline(["integer", "decimal", "fraction", "mixed"].includes(task.answerType ?? "") && solution.answer.includes("/") ? `{${solution.answer}}` : solution.answer, "ans")}
             </p>
           )}
-          {(solution.solutionText || solution.steps) && <SolutionPlayer text={solution.solutionText} steps={solution.steps} />}
+          {(solution.solutionText || solution.steps) && <SolutionPlayer text={solution.solutionText} steps={solution.steps} figures={task.figures} />}
         </div>
       ) : (
         <button className={ui.linkButton} onClick={revealSolution} disabled={solutionLoading}>
