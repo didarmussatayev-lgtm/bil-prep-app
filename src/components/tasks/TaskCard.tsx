@@ -9,6 +9,8 @@ import { ptsText } from "@/lib/gamification/config";
 import ui from "@/components/student/ui.module.css";
 import { AnswerInput, type AnswerDraft } from "./AnswerInput";
 import { HelpFlag } from "./HelpFlag";
+import { SolutionPlayer } from "./SolutionPlayer";
+import type { SolStep } from "@/lib/solution-steps";
 import { TaskContent } from "./TaskContent";
 
 type Num = number | null;
@@ -86,7 +88,7 @@ export function TaskCard({
   const [status, setStatus] = useState<"idle" | "checking" | "correct" | "wrong">(solved ? "correct" : "idle");
   const [error, setError] = useState("");
   const [xp, setXp] = useState(0);
-  const [solution, setSolution] = useState<{ solutionText: string; answer: string | null } | null>(null);
+  const [solution, setSolution] = useState<{ solutionText: string; answer: string | null; steps?: SolStep[] | null } | null>(null);
   const [solutionLoading, setSolutionLoading] = useState(false);
 
   const canAnswer = task.type === "open" && !!task.answerType;
@@ -199,7 +201,7 @@ export function TaskCard({
               <strong>{t("Ответ")}:</strong> {renderRichInline(["integer", "decimal", "fraction", "mixed"].includes(task.answerType ?? "") && solution.answer.includes("/") ? `{${solution.answer}}` : solution.answer, "ans")}
             </p>
           )}
-          {solution.solutionText && <RichText text={solution.solutionText} />}
+          {(solution.solutionText || solution.steps) && <SolutionPlayer text={solution.solutionText} steps={solution.steps} />}
         </div>
       ) : (
         <button className={ui.linkButton} onClick={revealSolution} disabled={solutionLoading}>

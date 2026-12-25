@@ -214,6 +214,8 @@ model Task {
   allowUnreduced    Boolean @default(false) @map("allow_unreduced")
 
   solutionText    String? @map("solution_text") @db.Text // разбор (кнопка «Показать решение», шаг 6)
+  // Ручная пошаговая сценка разбора для плеера: [{ title?, text, line? }]. Нет — шаги выводятся из solutionText автоматически.
+  solutionSteps   Json?   @map("solution_steps")
   // FigureSpec | FigureSpec[] — параметры параметрических SVG (шаг 6); фигуры с kind="placeholder"
   // скрывают задачу от учеников до тех пор, пока рисунок не заменят (см. lib/content/types.ts).
   // Названо c суффиксом Json (не imageParams), чтобы совпадать с полем, которое пишут
