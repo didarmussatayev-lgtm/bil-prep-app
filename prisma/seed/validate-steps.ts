@@ -56,7 +56,7 @@ const wrong = (a: number, b: number) => Math.abs(a - b) > 1e-9 * Math.max(1, Mat
 function badLines(steps: SeedStep[]): string[] {
   const bad: string[] = [];
   let prev: number | null = null;
-  for (const line of steps.flatMap((s) => s.line?.split("\n") ?? [])) {
+  for (const line of steps.flatMap((s) => s.line?.split(/\n|, /) ?? [])) {
     const parts = bare(line).split(/([=<>≤≥≈≠])/);
     let left: number | null = parts[0].trim() ? value(parts[0]) : prev;
     for (let i = 1; i < parts.length; i += 2) {
@@ -122,6 +122,7 @@ const words = (v: unknown): string[] => (JSON.stringify(v ?? "").match(/[а-яё
         else if (!ok(ans[0].line)) e(`в строке ответа «${ans[0].line}» нет эталона «${need.join(", ")}»`);
         const last = list[list.length - 1];
         if (!ok(all(last))) e(`последний шаг не содержит ответ «${need.join(", ")}»`);
+        for (const s of list) if (/\{\d+ \*\*/.test(`${s.line} ${s.text}`)) e(`красный числитель ломает смешанное число: ${s.line}`);
         for (const l of badLines(list)) e(`неверно: ${l}`);
       }
       merged.forEach((s, k) => {

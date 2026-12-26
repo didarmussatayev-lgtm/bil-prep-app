@@ -846,6 +846,28 @@ function sceneColor(c: number | string | null | undefined, def: number): { fill:
   return paletteColor(typeof c === "number" ? c : def);
 }
  
+/** Границы холста по содержимому: пустые поля на телефоне сжимали рисунок до нечитаемого, а длинные подписи срезались.
+ *  Ширину текста оцениваем с запасом. Рисунки с path не трогаем: их контур — строка. */
+function sceneCrop(items: SceneItem[], scale: number, padX: number, padY: number, W: number, H: number): [number, number, number, number] {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  const add = (x: number, y: number, dx = 0, dy = dx) => {
+    const px = padX + x * scale, py = padY + y * scale;
+    x0 = Math.min(x0, px - dx); x1 = Math.max(x1, px + dx); y0 = Math.min(y0, py - dy); y1 = Math.max(y1, py + dy);
+  };
+  for (const it of items) {
+    if (it.t === "rect") { add(it.x, it.y); add(it.x + it.w, it.y + it.h); if (it.label) add(it.x + it.w / 2, it.y + it.h / 2, String(it.label).length * 5.5, 12); }
+    else if (it.t === "poly") it.pts.forEach((p) => add(p[0], p[1]));
+    else if (it.t === "line") { add(it.x1, it.y1); add(it.x2, it.y2); }
+    else if (it.t === "circle" || it.t === "sector" || it.t === "arc") add(it.cx, it.cy, it.r * scale);
+    else if (it.t === "right") add(it.x, it.y, 16);
+    else if (it.t === "text") add(it.x, it.y, String(it.s).length * (it.size ?? 14) * (it.anchor === "start" || it.anchor === "end" ? 0.8 : 0.4), (it.size ?? 14) * 1.2);
+    else return [0, 0, W, H];
+  }
+  if (!Number.isFinite(x0)) return [0, 0, W, H];
+  const m = 8;
+  return [x0 - m, y0 - m, x1 - x0 + m * 2, y1 - y0 + m * 2];
+}
+
 function Scene({ width, height, items, scale = 26, color = 1 }: { width: number; height: number; items: SceneItem[]; scale?: number; color?: number }) {
   const padX = 56, padY = 34;
   const S = (v: number) => v * scale;
@@ -856,8 +878,9 @@ function Scene({ width, height, items, scale = 26, color = 1 }: { width: number;
     const rad = ((a - 90) * Math.PI) / 180; // 0° — вверх, по часовой
     return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
   };
+  const [cropX, cropY, cropW, cropH] = sceneCrop(items, scale, padX, padY, W, H);
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H}>
+    <svg viewBox={`${cropX} ${cropY} ${cropW} ${cropH}`} width={cropW} height={cropH}>
       {items.map((it, i) => {
         const dash = (it as { dash?: boolean }).dash ? "5 4" : undefined;
         if (it.t === "rect") {
