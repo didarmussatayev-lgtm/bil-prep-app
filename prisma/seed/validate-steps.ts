@@ -3,7 +3,7 @@
  * npx tsx prisma/seed/validate-steps.ts <файл темы> <kk-файл> [<файл темы> <kk-файл> …]
  *
  * Ошибки: нет сценки ru/kk; шагов не 2–8; разное число шагов; нет ровно одной строки answer или в ней не эталонный
- * ответ; последний шаг без ответа; числа ru ≠ kk; неверное равенство; русские слова, унаследованные казахским шагом;
+ * ответ; последний шаг без ответа; числа ru ≠ kk; неверное равенство или неравенство; русские слова, унаследованные казахским шагом;
  * нет title/text; упоминание буквы варианта (при загрузке варианты НИШ переставляются); длинная пометка.
  */
 import { resolve } from "node:path";
@@ -52,24 +52,27 @@ function value(src: string): number | null {
 }
 const wrong = (a: number, b: number) => Math.abs(a - b) > 1e-9 * Math.max(1, Math.abs(a));
 
-/** Все части цепочки «a = b = c» равны; строка, начинающаяся с «=», продолжает предыдущую. */
+/** Знаки между соседними частями строки верны; строка, начинающаяся с «=», продолжает предыдущую. */
 function badLines(steps: SeedStep[]): string[] {
   const bad: string[] = [];
   let prev: number | null = null;
   for (const line of steps.flatMap((s) => s.line?.split("\n") ?? [])) {
-    if (/[<>≤≥≈≠]/.test(line)) { prev = null; continue; }
-    const parts = line.split("=");
-    const vals = parts.map((p) => (p.trim() ? value(p) : null));
-    let ref: number | null = !parts[0].trim() ? prev : null;
-    for (const v of vals) {
-      if (v === null) continue;
-      if (ref !== null && wrong(ref, v)) bad.push(line);
-      ref = v;
+    const parts = bare(line).split(/([=<>≤≥≈≠])/);
+    let left: number | null = parts[0].trim() ? value(parts[0]) : prev;
+    for (let i = 1; i < parts.length; i += 2) {
+      const right = value(parts[i + 1]);
+      if (left !== null && right !== null) {
+        const eq = !wrong(left, right);
+        const ok = { "=": eq, "≠": !eq, "<": !eq && left < right, ">": !eq && left > right, "≤": eq || left < right, "≥": eq || left > right, "≈": Math.abs(left - right) <= 0.01 * Math.abs(left) }[parts[i]];
+        if (!ok) bad.push(line);
+      }
+      // «{7/12} … = x»: неизвестную часть пропускаем только в цепочке равенств
+      left = right ?? (parts[i] === "=" ? left : null);
     }
-    prev = ref;
+    prev = left;
   }
   // равенства внутри пояснений: «6 · 3 = 18»
-  for (const s of steps) for (const m of s.text.matchAll(/((?:\{[^{}]+\}|\d+)(?:\s*[·:+−]\s*(?:\{[^{}]+\}|\d+))+)\s*=\s*(\{[^{}]+\}|\d+(?:,\d+)?)/g)) {
+  for (const s of steps) for (const m of s.text.matchAll(/(?<![\d,])((?:\{[^{}]+\}|\d+(?:,\d+)?)(?:\s*[·:+−]\s*(?:\{[^{}]+\}|\d+(?:,\d+)?))+)\s*=\s*(\{[^{}]+\}|\d+(?:,\d+)?)/g)) {
     const a = value(m[1]), b = value(m[2]);
     if (a !== null && b !== null && wrong(a, b)) bad.push(m[0]);
   }
@@ -119,7 +122,7 @@ const words = (v: unknown): string[] => (JSON.stringify(v ?? "").match(/[а-яё
         else if (!ok(ans[0].line)) e(`в строке ответа «${ans[0].line}» нет эталона «${need.join(", ")}»`);
         const last = list[list.length - 1];
         if (!ok(all(last))) e(`последний шаг не содержит ответ «${need.join(", ")}»`);
-        for (const l of badLines(list)) e(`неверное равенство: ${l}`);
+        for (const l of badLines(list)) e(`неверно: ${l}`);
       }
       merged.forEach((s, k) => {
         if (ru[k] && nums(all(ru[k])) !== nums(all(s))) err(`шаг ${k + 1}: числа ru «${nums(all(ru[k]))}» ≠ kk «${nums(all(s))}»`);
