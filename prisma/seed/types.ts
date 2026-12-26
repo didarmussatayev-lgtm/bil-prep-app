@@ -33,8 +33,8 @@ export type Figure =
   | { kind: "circle"; parts: number; shaded: number[]; caption?: string }
   | { kind: "grid"; rows: number; cols: number; shaded: [number, number][]; caption?: string }
   /** segments — отрезки вариантов под прямой (label слева, ok → ✓/✗ справа); mark.drop — пунктир от точки вниз через эти отрезки. */
-  /** labelTicks — подписать каждое деление; arrows — стрелки на концах; mark.hollow — пустая точка; mark.color — индекс палитры 0-5. */
-  | { kind: "number_line"; from: number; to: number; divisions: number; marks: { at: number | [number, number]; label?: string; hollow?: boolean; color?: number; drop?: boolean }[]; segments?: { from: number; to: number; label: string; ok?: boolean }[]; labelTicks?: boolean; arrows?: boolean; caption?: string }
+  /** labelTicks — подписать каждое деление ("whole" — только целые числа); arrows — стрелки на концах; mark.hollow — пустая точка; mark.color — индекс палитры 0-5. */
+  | { kind: "number_line"; from: number; to: number; divisions: number; marks: { at: number | [number, number]; label?: string; hollow?: boolean; color?: number; drop?: boolean }[]; segments?: { from: number; to: number; label: string; ok?: boolean }[]; labelTicks?: boolean | "whole"; arrows?: boolean; caption?: string }
   /** Постройка из кубиков: heights[r][c] — высота стопки (r=0 дальний ряд, c слева направо). shade — [r,c,этаж] выделенные кубики.
    *  view: "iso" (3D, по умолчанию) | "top" | "front" | "side" | "views" (три вида рядом). */
   | { kind: "cubes"; heights: number[][]; shade?: [number, number, number][]; view?: "iso" | "top" | "front" | "side" | "views"; color?: number; caption?: string }

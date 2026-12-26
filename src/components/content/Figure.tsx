@@ -272,7 +272,7 @@ function FractionGrid({ rows, cols, shaded }: { rows: number; cols: number; shad
 }
  
 /** Числовой луч с делениями и отмеченными точками (kind="number_line"). at может быть числом или [числитель,знаменатель].
- *  labelTicks — подписать числом каждое деление; arrows — стрелки на концах; mark.hollow — пустая точка; mark.color — индекс палитры. */
+ *  labelTicks — подписать числом каждое деление ("whole" — только целые числа); arrows — стрелки на концах; mark.hollow — пустая точка; mark.color — индекс палитры. */
 function NumberLine({
   from,
   to,
@@ -287,10 +287,10 @@ function NumberLine({
   divisions: number;
   marks: { at: number | [number, number]; label?: string; hollow?: boolean; color?: number; drop?: boolean }[];
   segments?: { from: number; to: number; label: string; ok?: boolean }[];
-  labelTicks?: boolean;
+  labelTicks?: boolean | "whole";
   arrows?: boolean;
 }) {
-  const width = labelTicks && divisions > 8 ? 360 : 260;
+  const width = (labelTicks === true && divisions > 8) || (labelTicks === "whole" && divisions > 12) ? 360 : 260;
   const pad = segments.length ? 32 : 18; // с отрезками вариантов: слева столбик букв, справа место для ✓/✗
   const span = to - from || 1;
   const x = (v: number) => pad + ((v - from) / span) * (width - pad * 2);
@@ -318,6 +318,7 @@ function NumberLine({
   const fmt = (v: number) => (Number.isInteger(v) ? String(v) : String(+v.toFixed(3)).replace(".", ","));
 
   const ticks = Array.from({ length: divisions + 1 }, (_, i) => from + (span * i) / divisions);
+  const isWhole = (v: number) => Math.abs(v - Math.round(v)) < 1e-9;
   const mid = lineH / 2;
 
   return (
@@ -342,9 +343,9 @@ function NumberLine({
       {arrows && <polygon points={`${width - pad + 10},${mid} ${width - pad + 3},${mid - 3.5} ${width - pad + 3},${mid + 3.5}`} fill="var(--ink, #1b2a4a)" />}
       {ticks.map((v, i) => (
         <g key={i}>
-          <line x1={x(v)} x2={x(v)} y1={mid - 5} y2={mid + 5} stroke="var(--ink, #1b2a4a)" />
-          {labelTicks && (
-            <text x={x(v)} y={mid - 10} fontSize={11} textAnchor="middle" fill="var(--ink, #1b2a4a)">{fmt(v)}</text>
+          <line x1={x(v)} x2={x(v)} y1={mid - (labelTicks === "whole" && isWhole(v) ? 8 : 5)} y2={mid + (labelTicks === "whole" && isWhole(v) ? 8 : 5)} stroke="var(--ink, #1b2a4a)" />
+          {(labelTicks === true || (labelTicks === "whole" && isWhole(v))) && (
+            <text x={x(v)} y={mid - (labelTicks === "whole" ? 11 : 10)} fontSize={11} textAnchor="middle" fill="var(--ink, #1b2a4a)">{fmt(v)}</text>
           )}
         </g>
       ))}
@@ -978,11 +979,11 @@ export function Figure({ spec }: { spec: FigureSpec }) {
       content = (
         <NumberLine
           from={Number(spec.from) || 0}
-          to={Number(spec.to) || 1}
+          to={Number(spec.to ?? 1)}
           divisions={Number(spec.divisions) || 1}
           marks={(spec.marks as { at: number | [number, number]; label?: string; hollow?: boolean; color?: number; drop?: boolean }[]) ?? []}
           segments={(spec.segments as { from: number; to: number; label: string; ok?: boolean }[]) ?? []}
-          labelTicks={spec.labelTicks === true}
+          labelTicks={spec.labelTicks === "whole" ? "whole" : spec.labelTicks === true}
           arrows={spec.arrows === true}
         />
       );

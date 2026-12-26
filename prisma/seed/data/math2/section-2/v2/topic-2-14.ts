@@ -112,7 +112,7 @@ const topic: SeedTopic = {
     },
     {
       n: "s3", q: "Какая из точек координатной прямой соответствует числу −1 {3/4}? Расстояние между соседними делениями равно {1/4}.",
-      figure: { kind: "number_line", from: -3, to: 1, divisions: 4, labelTicks: false, arrows: true, marks: [{ at: [-11, 4], label: "A" }, { at: [-9, 4], label: "B" }, { at: [-7, 4], label: "C" }, { at: [-1, 4], label: "D" }, { at: [3, 4], label: "E" }] },
+      figure: { kind: "number_line", from: -3, to: 1, divisions: 16, labelTicks: "whole", arrows: true, marks: [{ at: [-11, 4], label: "A" }, { at: [-9, 4], label: "B" }, { at: [-7, 4], label: "C" }, { at: [-1, 4], label: "D" }, { at: [3, 4], label: "E" }] },
       choice: { options: ["A", "B", "C", "D", "E"], correct: "C" },
       solution: "−1 {3/4} = −{7/4}. Точка с такой координатой на рисунке — C (A = −{11/4}, B = −{9/4}, D = −{1/4}, E = {3/4}).",
     },
