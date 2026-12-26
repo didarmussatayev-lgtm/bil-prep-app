@@ -4,7 +4,7 @@ import { pick } from "@/lib/i18n/content";
 import { prisma } from "@/lib/prisma";
 import { sectionFilter, topicFilter } from "@/lib/student/access";
 import { handleApiError, requireApiUser } from "@/lib/auth/guards";
-import { parseSteps } from "@/lib/solution-steps";
+import { stepsFor } from "@/lib/solution-steps";
 import { formatAnswer, type AnswerType } from "@/lib/student/answerCheck";
 
 /** «Показать решение» — отдаёт разбор и эталонный ответ по запросу (не вместе с условием задачи). */
@@ -26,8 +26,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
           : null;
 
     const lang = await getLang();
-    // ручная сценка действует на языке оригинала; для казахского без своей сценки шаги выводятся из казахского текста
-    const steps = lang === "ru" ? parseSteps(task.solutionSteps) : null;
+    const steps = stepsFor(task, lang);
     return NextResponse.json({ solutionText: pick(task.i18n, lang, "solution", task.solutionText ?? ""), answer, steps });
   } catch (e) {
     return handleApiError(e);

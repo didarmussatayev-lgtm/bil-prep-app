@@ -24,13 +24,16 @@ function parseFractionToken(raw: string): FractionToken | null {
   return num && denom ? { num, denom } : null;
 }
 
+const withBold = (s: string): React.ReactNode =>
+  s.includes("**") ? s.split(/\*\*([^*]+)\*\*/g).map((p, i) => (i % 2 ? <strong key={i}>{p}</strong> : p)) : s;
+
 function Fraction({ token }: { token: FractionToken }) {
   return (
     <span className={ui.fraction}>
       {token.whole !== undefined && <span className={ui.fractionWhole}>{token.whole}</span>}
       <span className={ui.fractionStack}>
-        <span className={ui.fractionNum}>{token.num}</span>
-        <span className={ui.fractionDenom}>{token.denom}</span>
+        <span className={ui.fractionNum}>{withBold(token.num)}</span>
+        <span className={ui.fractionDenom}>{withBold(token.denom)}</span>
       </span>
     </span>
   );
@@ -71,7 +74,7 @@ export function renderRichInline(text: string, keyPrefix: string): React.ReactNo
 
 function renderTextInline(text: string, keyPrefix: string): React.ReactNode[] {
   return text
-    .split(/(\*\*[^*]+\*\*)/g)
+    .split(/(\{[^{}]+\}|\*\*[^*]+\*\*)/g) // дробь целиком: внутри неё тоже бывает жирное — {36 · **18**/450 · **18**}
     .filter((part) => part !== "")
     .map((part, i) => {
       const key = `${keyPrefix}-${i}`;

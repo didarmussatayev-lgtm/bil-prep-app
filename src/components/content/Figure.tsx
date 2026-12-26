@@ -6,9 +6,15 @@ import { FigureImage } from "./FigureImage";
 /** В SVG-подписях дроби {a/b} и {w a/b} показываем как обычный текст «a/b» (внутри <text> вёрстку дробей не сделать). */
 const plainFrac = (s: string) => s.replace(/\{([^{}]+)\}/g, "$1");
 
-/** Прямоугольник, поделённый на равные вертикальные доли — dольные полосы (kind="fraction_bar"). */
-function FractionBar({ parts, shaded }: { parts: number; shaded: number[] }) {
-  const width = 220;
+/** Плавное рисование в плеере разбора: контур «прочерчивается», пунктир и подписи проявляются.
+ *  Анимацию включает solution-player.module.css, в остальных местах сайта атрибуты ничего не меняют. */
+const DRAW = { "data-draw": "", pathLength: 1 };
+const FADE = { "data-fade": "" };
+const drawOr = (dashed: unknown) => (dashed ? FADE : DRAW);
+
+/** Прямоугольник, поделённый на равные вертикальные доли — дольные полосы (kind="fraction_bar"). labels — подписи внутри частей. */
+function FractionBar({ parts, shaded, labels }: { parts: number; shaded: number[]; labels?: (string | number)[] }) {
+  const width = labels ? 240 : 220;
   const height = 44;
   const seg = width / Math.max(parts, 1);
   const isShaded = new Set(shaded);
@@ -24,6 +30,9 @@ function FractionBar({ parts, shaded }: { parts: number; shaded: number[] }) {
           fill={isShaded.has(i) ? "var(--pen, #2f5bea)" : "#fff"}
           stroke="var(--ink, #1b2a4a)"
         />
+      ))}
+      {labels?.map((l, i) => (
+        <text key={`l${i}`} {...FADE} x={(i + 0.5) * seg} y={height / 2 + 5} fontSize={14} fontWeight={700} textAnchor="middle" fill={isShaded.has(i) ? "#fff" : "var(--ink, #1b2a4a)"}>{l}</text>
       ))}
     </svg>
   );
@@ -52,8 +61,8 @@ function NumberJump({ from, to, start, steps }: { from: number; to: number; star
     const dir = x2 >= x1 ? 1 : -1;
     return (
       <g key={i}>
-        <path d={`M ${x1} ${axis} Q ${(x1 + x2) / 2} ${axis - h * 2} ${x2} ${axis}`} fill="none" stroke={col} strokeWidth={2} />
-        <polygon points={`${x2},${axis} ${x2 - dir * 7},${axis - 7} ${x2 - dir * 2},${axis - 8}`} fill={col} />
+        <path {...DRAW} d={`M ${x1} ${axis} Q ${(x1 + x2) / 2} ${axis - h * 2} ${x2} ${axis}`} fill="none" stroke={col} strokeWidth={2} />
+        <polygon {...FADE} points={`${x2},${axis} ${x2 - dir * 7},${axis - 7} ${x2 - dir * 2},${axis - 8}`} fill={col} />
         <text x={(x1 + x2) / 2} y={axis - h - 4} fontSize={12} fontWeight={700} textAnchor="middle" fill={col}>{d >= 0 ? `+${d}` : fmt(d)}</text>
       </g>
     );
@@ -269,18 +278,20 @@ function NumberLine({
   to,
   divisions,
   marks,
+  segments = [],
   labelTicks,
   arrows,
 }: {
   from: number;
   to: number;
   divisions: number;
-  marks: { at: number | [number, number]; label?: string; hollow?: boolean; color?: number }[];
+  marks: { at: number | [number, number]; label?: string; hollow?: boolean; color?: number; drop?: boolean }[];
+  segments?: { from: number; to: number; label: string; ok?: boolean }[];
   labelTicks?: boolean;
   arrows?: boolean;
 }) {
   const width = labelTicks && divisions > 8 ? 360 : 260;
-  const pad = 18;
+  const pad = segments.length ? 32 : 18; // с отрезками вариантов: слева столбик букв, справа место для ✓/✗
   const span = to - from || 1;
   const x = (v: number) => pad + ((v - from) / span) * (width - pad * 2);
   const valueOf = (at: number | [number, number]) => (Array.isArray(at) ? at[0] / at[1] : at);
@@ -301,15 +312,33 @@ function NumberLine({
       });
   }
   const levels = Math.max(0, ...labelLevel.values());
-  const height = 56 + levels * 15;
+  const lineH = 56 + levels * 15;
+  const segTop = lineH + 14; // отрезки вариантов — под прямой и подписями точек
+  const height = lineH + (segments.length ? 10 + segments.length * 26 : 0);
   const fmt = (v: number) => (Number.isInteger(v) ? String(v) : String(+v.toFixed(3)).replace(".", ","));
 
   const ticks = Array.from({ length: divisions + 1 }, (_, i) => from + (span * i) / divisions);
-  const mid = height / 2;
+  const mid = lineH / 2;
 
   return (
     <svg viewBox={`0 0 ${width} ${height}`} width={width} height={height}>
-      <line x1={pad} y1={mid} x2={width - pad + (arrows ? 8 : 0)} y2={mid} stroke="var(--ink, #1b2a4a)" />
+      {segments.length > 0 && marks.filter((m) => m.drop).map((m, i) => {
+        const cx = x(valueOf(m.at));
+        const y1 = mid + (m.label ? 26 + (labelLevel.get(marks.indexOf(m)) ?? 0) * 15 : 8);
+        return <line key={`d${i}`} {...FADE} x1={cx} x2={cx} y1={y1} y2={height} stroke={m.color !== undefined ? paletteColor(m.color).stroke : "var(--pen, #2f5bea)"} strokeWidth={1.5} strokeDasharray="4 4" />;
+      })}
+      {segments.map((g, i) => {
+        const y = segTop + i * 26;
+        const c = g.ok === undefined ? "var(--ink, #1b2a4a)" : g.ok ? "#15803D" : "#e03131";
+        return (
+          <g key={`s${i}`}>
+            <line {...DRAW} x1={x(g.from)} x2={x(g.to)} y1={y} y2={y} stroke={c} strokeWidth={4} strokeLinecap="round" />
+            <text x={8} y={y + 5} fontSize={14} fontWeight={700} textAnchor="middle" fill={c}>{g.label}</text>
+            {g.ok !== undefined && <text {...FADE} x={x(g.to) + 8} y={y + 6} fontSize={17} fontWeight={800} fill={c}>{g.ok ? "✓" : "✗"}</text>}
+          </g>
+        );
+      })}
+      <line {...DRAW} x1={pad} y1={mid} x2={width - pad + (arrows ? 8 : 0)} y2={mid} stroke="var(--ink, #1b2a4a)" />
       {arrows && <polygon points={`${width - pad + 10},${mid} ${width - pad + 3},${mid - 3.5} ${width - pad + 3},${mid + 3.5}`} fill="var(--ink, #1b2a4a)" />}
       {ticks.map((v, i) => (
         <g key={i}>
@@ -329,7 +358,7 @@ function NumberLine({
         const v = valueOf(m.at);
         const c = m.color !== undefined ? paletteColor(m.color).stroke : "var(--pen, #2f5bea)";
         return (
-          <g key={i}>
+          <g key={i} {...FADE}>
             <circle cx={x(v)} cy={mid} r={4.5} fill={m.hollow ? "#fff" : c} stroke={c} strokeWidth={m.hollow ? 2 : 0} />
             {m.label && (
               <text x={x(v)} y={mid + 20 + (labelLevel.get(i) ?? 0) * 15} fontSize={12} fontWeight={700} textAnchor="middle" fill="var(--ink, #1b2a4a)">
@@ -834,8 +863,8 @@ function Scene({ width, height, items, scale = 26, color = 1 }: { width: number;
           const c = it.fill === null ? null : sceneColor(it.fill, color);
           return (
             <g key={i}>
-              <rect x={padX + S(it.x)} y={padY + S(it.y)} width={S(it.w)} height={S(it.h)} fill={c ? c.fill : "none"} fillOpacity={c ? 0.75 : 1} stroke={base.stroke} strokeWidth={2.2} strokeDasharray={dash} strokeLinejoin="round" />
-              {it.label && <text x={padX + S(it.x + it.w / 2)} y={padY + S(it.y + it.h / 2) + 5} textAnchor="middle" fontSize={14} fontWeight={700} fill={base.stroke}>{it.label}</text>}
+              <rect {...drawOr(dash)} x={padX + S(it.x)} y={padY + S(it.y)} width={S(it.w)} height={S(it.h)} fill={c ? c.fill : "none"} fillOpacity={c ? 0.75 : 1} stroke={base.stroke} strokeWidth={2.2} strokeDasharray={dash} strokeLinejoin="round" />
+              {it.label && <text {...FADE} x={padX + S(it.x + it.w / 2)} y={padY + S(it.y + it.h / 2) + 5} textAnchor="middle" fontSize={14} fontWeight={700} fill={base.stroke}>{it.label}</text>}
             </g>
           );
         }
@@ -843,16 +872,16 @@ function Scene({ width, height, items, scale = 26, color = 1 }: { width: number;
           const c = it.fill === null ? null : sceneColor(it.fill, color);
           const pts = it.pts.map((p) => P(p[0], p[1])).join(" ");
           return it.open
-            ? <polyline key={i} points={pts} fill="none" stroke={base.stroke} strokeWidth={2.2} strokeDasharray={dash} strokeLinejoin="round" />
-            : <polygon key={i} points={pts} fill={c ? c.fill : "none"} fillOpacity={c ? 0.75 : 1} stroke={base.stroke} strokeWidth={2.2} strokeDasharray={dash} strokeLinejoin="round" />;
+            ? <polyline key={i} {...drawOr(dash)} points={pts} fill="none" stroke={base.stroke} strokeWidth={2.2} strokeDasharray={dash} strokeLinejoin="round" />
+            : <polygon key={i} {...drawOr(dash)} points={pts} fill={c ? c.fill : "none"} fillOpacity={c ? 0.75 : 1} stroke={base.stroke} strokeWidth={2.2} strokeDasharray={dash} strokeLinejoin="round" />;
         }
         if (it.t === "line") {
           const c = it.color !== undefined ? sceneColor(it.color, color).stroke : base.stroke;
-          return <line key={i} x1={padX + S(it.x1)} y1={padY + S(it.y1)} x2={padX + S(it.x2)} y2={padY + S(it.y2)} stroke={c} strokeWidth={2} strokeDasharray={dash} />;
+          return <line key={i} {...drawOr(dash)} x1={padX + S(it.x1)} y1={padY + S(it.y1)} x2={padX + S(it.x2)} y2={padY + S(it.y2)} stroke={c} strokeWidth={2} strokeDasharray={dash} />;
         }
         if (it.t === "circle") {
           const c = it.fill === null ? null : sceneColor(it.fill, color);
-          return <circle key={i} cx={padX + S(it.cx)} cy={padY + S(it.cy)} r={S(it.r)} fill={c ? c.fill : "none"} fillOpacity={c ? 0.7 : 1} stroke={base.stroke} strokeWidth={2.2} strokeDasharray={dash} />;
+          return <circle key={i} {...drawOr(dash)} cx={padX + S(it.cx)} cy={padY + S(it.cy)} r={S(it.r)} fill={c ? c.fill : "none"} fillOpacity={c ? 0.7 : 1} stroke={base.stroke} strokeWidth={2.2} strokeDasharray={dash} />;
         }
         if (it.t === "sector" || it.t === "arc") {
           const [x0, y0] = polar(it.cx, it.cy, it.r, it.a0);
@@ -864,7 +893,7 @@ function Scene({ width, height, items, scale = 26, color = 1 }: { width: number;
           const c = it.t === "sector" ? (it.fill === null ? null : sceneColor(it.fill, color)) : null;
           const sc = it.t === "arc" && it.color !== undefined ? sceneColor(it.color, color).stroke : base.stroke;
           const sw = it.t === "arc" && it.w ? it.w : 2.2;
-          return <path key={i} d={d} fill={c ? c.fill : "none"} fillOpacity={c ? 0.75 : 1} stroke={sc} strokeWidth={sw} strokeLinecap="round" />;
+          return <path key={i} {...DRAW} d={d} fill={c ? c.fill : "none"} fillOpacity={c ? 0.75 : 1} stroke={sc} strokeWidth={sw} strokeLinecap="round" />;
         }
         if (it.t === "path") {
           // d — абсолютные команды M/L/A/Z в клетках: переводим в пиксели
@@ -879,14 +908,14 @@ function Scene({ width, height, items, scale = 26, color = 1 }: { width: number;
           }
           const c = it.fill === undefined || it.fill === null ? null : sceneColor(it.fill, color);
           const sc = it.color !== undefined ? sceneColor(it.color, color).stroke : base.stroke;
-          return <path key={i} d={out.join(" ")} fill={c ? c.fill : "none"} fillOpacity={c ? 0.75 : 1} stroke={sc} strokeWidth={it.w ?? 2.2} strokeDasharray={dash} strokeLinejoin="round" strokeLinecap="round" />;
+          return <path key={i} {...drawOr(dash)} d={out.join(" ")} fill={c ? c.fill : "none"} fillOpacity={c ? 0.75 : 1} stroke={sc} strokeWidth={it.w ?? 2.2} strokeDasharray={dash} strokeLinejoin="round" strokeLinecap="round" />;
         }
         if (it.t === "right") {
           const dx = it.dx ?? 1, dy = it.dy ?? 1, m = 0.35;
-          return <polyline key={i} points={`${P(it.x + dx * m, it.y)} ${P(it.x + dx * m, it.y + dy * m)} ${P(it.x, it.y + dy * m)}`} fill="none" stroke={base.stroke} strokeWidth={1.6} />;
+          return <polyline key={i} {...DRAW} points={`${P(it.x + dx * m, it.y)} ${P(it.x + dx * m, it.y + dy * m)} ${P(it.x, it.y + dy * m)}`} fill="none" stroke={base.stroke} strokeWidth={1.6} />;
         }
         const c = it.color !== undefined ? sceneColor(it.color, color).stroke : base.stroke;
-        return <text key={i} x={padX + S(it.x)} y={padY + S(it.y)} textAnchor={it.anchor ?? "middle"} fontSize={it.size ?? 14} fontWeight={700} fill={c}>{plainFrac(it.s)}</text>;
+        return <text key={i} {...FADE} x={padX + S(it.x)} y={padY + S(it.y)} textAnchor={it.anchor ?? "middle"} fontSize={it.size ?? 14} fontWeight={700} fill={c}>{plainFrac(it.s)}</text>;
       })}
     </svg>
   );
@@ -931,7 +960,7 @@ export function Figure({ spec }: { spec: FigureSpec }) {
   let content: React.ReactNode;
   switch (spec.kind) {
     case "fraction_bar":
-      content = <FractionBar parts={Number(spec.parts) || 1} shaded={(spec.shaded as number[]) ?? []} />;
+      content = <FractionBar parts={Number(spec.parts) || 1} shaded={(spec.shaded as number[]) ?? []} labels={Array.isArray(spec.labels) ? (spec.labels as (string | number)[]) : undefined} />;
       break;
     case "circle":
       content = <FractionCircle parts={Number(spec.parts) || 1} shaded={(spec.shaded as number[]) ?? []} />;
@@ -951,7 +980,8 @@ export function Figure({ spec }: { spec: FigureSpec }) {
           from={Number(spec.from) || 0}
           to={Number(spec.to) || 1}
           divisions={Number(spec.divisions) || 1}
-          marks={(spec.marks as { at: number | [number, number]; label?: string; hollow?: boolean; color?: number }[]) ?? []}
+          marks={(spec.marks as { at: number | [number, number]; label?: string; hollow?: boolean; color?: number; drop?: boolean }[]) ?? []}
+          segments={(spec.segments as { from: number; to: number; label: string; ok?: boolean }[]) ?? []}
           labelTicks={spec.labelTicks === true}
           arrows={spec.arrows === true}
         />

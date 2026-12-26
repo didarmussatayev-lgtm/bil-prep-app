@@ -32,6 +32,7 @@ import { LOGIC_SECTION_3 } from "./data/logic/section-3";
 import { NIS_BOOK_1 } from "./data/nis/book-1";
 import { NIS_BOOK_2 } from "./data/nis/book-2";
 import { NIS_BOOK_3 } from "./data/nis/book-3";
+import { mergeKkSteps } from "./steps";
 import { KK_SECTIONS, KK_SUBJECTS, KK_TOPICS } from "./data/kk";
 import { ENG_BOOK_1, ENG_BOOK_2, ENG_PAPERS } from "./data/eng";
 import { RUS_BOOK_1, RUS_BOOK_2, RUS_PAPERS } from "./data/rus";
@@ -57,6 +58,9 @@ const ALL_SUBJECTS = [
 /** SEED_ONLY="grade5,logic" — загрузить только эти предметы (по slug); пусто = все. Нужен автозапуску из GitHub Actions. */
 const ONLY = (process.env.SEED_ONLY ?? "").split(",").map((x) => x.trim()).filter(Boolean);
 const SUBJECTS = ONLY.length ? ALL_SUBJECTS.filter((x) => ONLY.includes(x.slug)) : ALL_SUBJECTS;
+
+/** SEED_TOPICS="math-1.1.1" — только эти темы (быстрая локальная проверка одной темы); пусто = все. */
+const ONLY_TOPICS = new Set((process.env.SEED_TOPICS ?? "").split(",").map((x) => x.trim()).filter(Boolean));
 
 const fmtAns = (a: Ans) =>
   a.t === "int" ? String(a.v)
@@ -90,7 +94,7 @@ function buildTask(topicId: string, topicSlug: string, t: SeedTask, purpose: "pr
     // в модели нет (не используется нигде на стороне ученика, см. step5-README): не пишем в БД.
     question: t.q,
     imageParamsJson: figures ?? undefined,
-    ...(t.steps ? { solutionSteps: t.steps } : {}),
+    solutionSteps: t.steps, // нет в файле → seed пишет null и убирает старую сценку из базы
   };
   let data: Record<string, unknown>;
   if (t.choice) {
@@ -163,8 +167,8 @@ async function seedTopic(sectionId: string, sectionSlug: string, t: SeedTopic, o
     }
     const d = buildTask(topic.id, slug, x, purpose, i) as any;
     const fields = {
-      ...d, correctAnswerJson: json(d.correctAnswerJson), imageParamsJson: json(d.imageParamsJson),
-      i18n: kkBag(kt && { question: kt.question, ...(kt.options ? { options: kt.options } : {}), ...(kt.solution ? { solution: kt.solution } : {}), ...(kt.figure ? { figure: kt.figure } : {}) }),
+      ...d, correctAnswerJson: json(d.correctAnswerJson), imageParamsJson: json(d.imageParamsJson), solutionSteps: json(d.solutionSteps),
+      i18n: kkBag(kt && { question: kt.question, ...(kt.options ? { options: kt.options } : {}), ...(kt.solution ? { solution: kt.solution } : {}), ...(kt.figure ? { figure: kt.figure } : {}), ...(kt.steps ? { steps: mergeKkSteps(x.steps, kt.steps) } : {}) }),
     };
     const { slug: taskSlug, ...rest } = fields;
     const task = await prisma.task.upsert({ where: { slug: taskSlug }, update: rest, create: { slug: taskSlug, ...rest } });
@@ -207,7 +211,7 @@ async function seedPapers(slug: string, label: string, papers: typeof ENG_PAPERS
     for (const [i, q] of p.questions.entries()) {
       const d = buildTask(container.id, `exam:${p.slug}`, { n: q.n, q: q.q, choice: q.choice, solution: q.sol.ru, figure: q.figure }, "test", i) as any;
       const fields = {
-        ...d, correctAnswerJson: json(d.correctAnswerJson), imageParamsJson: json(d.imageParamsJson),
+        ...d, correctAnswerJson: json(d.correctAnswerJson), imageParamsJson: json(d.imageParamsJson), solutionSteps: json(d.solutionSteps),
         i18n: kkBag({ question: q.kk?.q ?? q.q, options: q.kk?.options ?? q.choice!.options, solution: q.sol.kk }), // фигуры общие для ru/kk
       };
       const { slug: taskSlug, ...rest } = fields;
@@ -242,7 +246,7 @@ async function main() {
         create: { slug: s.slug, subjectId: subject.id, title: s.title, order: s.order, level: (s as { level?: number }).level ?? 1, i18n: kkBag(KK_SECTIONS[s.slug]) },
       });
       console.log(`${s.title}:`);
-      for (const [i, t] of s.topics.entries()) pending.push(...(await seedTopic(section.id, s.slug, t, i + 1, review)));
+      for (const [i, t] of s.topics.entries()) if (!ONLY_TOPICS.size || ONLY_TOPICS.has(`${s.slug}.${t.code}`)) pending.push(...(await seedTopic(section.id, s.slug, t, i + 1, review)));
     }
   }
 
