@@ -15,7 +15,7 @@
 | `fraction_bar` | `parts`, `shaded: number[]` (индексы, с 0), `labels?` (подписи внутри частей), `caption?` |
 | `circle` | `parts`, `shaded: number[]`, `caption?` |
 | `grid` | `rows`, `cols`, `shaded: [row, col][]` |
-| `number_line` | `from`, `to`, `divisions` (на сколько частей разделён весь отрезок from…to), `marks: {at: число | [num, denom], label?, drop?}[]`, `segments?: {from, to, label, ok?}[]` |
+| `number_line` | `from`, `to`, `divisions` (на сколько частей разделён весь отрезок from…to), `marks: {at: число | [num, denom], label?, drop?}[]`, `segments?: {from, to, label, ok?}[]`, `labelTicks?: true | "whole"` (подписать все деления или только целые числа) |
 | `table` | `rows: string[][]` |
 | `placeholder` | `description` — рисунок ещё не сделан; **UI ученика скрывает такие задачи** |
 
