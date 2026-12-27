@@ -500,9 +500,12 @@ function CornerNames({ names, pts, stroke }: { names?: string; pts: [number, num
   );
 }
  
+/** Поле слева под подпись стороны: длинная («2 1/4 м») не должна срезаться краем рисунка. */
+const sidePad = (v?: number | string) => Math.max(58, String(lbl(v) ?? "").length * 9.2 + 16);
+
 /** Прямоугольник с подписанными шириной (сверху) и высотой (слева) (kind="rectangle"). */
 function RectShape({ width, height, color = 1, names }: { width?: number | string; height?: number | string; color?: number; names?: string }) {
-  const w = 170, h = 104, padL = 58, padR = 34, padT = 34, padB = 34;
+  const w = 170, h = 104, padL = sidePad(height), padR = 34, padT = 34, padB = 34;
   const { fill, stroke } = paletteColor(color);
   return (
     <svg viewBox={`0 0 ${w + padL + padR} ${h + padT + padB}`} width={w + padL + padR} height={h + padT + padB}>
@@ -516,7 +519,7 @@ function RectShape({ width, height, color = 1, names }: { width?: number | strin
  
 /** Квадрат с подписанной стороной (сверху и слева) (kind="square"). */
 function SquareShape({ side, color = 0, names }: { side?: number | string; color?: number; names?: string }) {
-  const s = 128, padL = 58, padR = 34, padT = 34, padB = 34;
+  const s = 128, padL = sidePad(side), padR = 34, padT = 34, padB = 34;
   const { fill, stroke } = paletteColor(color);
   return (
     <svg viewBox={`0 0 ${s + padL + padR} ${s + padT + padB}`} width={s + padL + padR} height={s + padT + padB}>
